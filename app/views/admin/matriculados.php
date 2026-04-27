@@ -1,0 +1,91 @@
+<?php $titulo = 'Alumnos Matriculados'; $seccion = 'matriculados'; $mensaje = ['tipo' => '', 'texto' => '']; require ROOT . '/app/views/admin/partials/header.php'; ?>
+
+<div class="etiqueta">ADMINISTRACION</div>
+<h1>Alumnos matriculados</h1>
+
+<section class="tarjetas tarjetas-profesor">
+    <article class="tarjeta tarjeta-negra"><div class="tarjeta-etiqueta">Total alumnos</div><div class="tarjeta-valor-grande"><?= $metricas['total_alumnos'] ?></div></article>
+    <article class="tarjeta tarjeta-roja"><div class="tarjeta-etiqueta">Bloques pagados</div><div class="tarjeta-valor-grande"><?= $metricas['bloques_pagados'] ?></div></article>
+    <article class="tarjeta tarjeta-negra"><div class="tarjeta-etiqueta">Bloques pendientes</div><div class="tarjeta-valor-grande"><?= $metricas['bloques_pendientes'] ?></div></article>
+    <article class="tarjeta tarjeta-roja"><div class="tarjeta-etiqueta">Grupos activos</div><div class="tarjeta-valor-grande"><?= $metricas['grupos_activos'] ?></div></article>
+</section>
+
+
+<section class="profesor-seccion">
+    <div class="admin-topbar">
+        <div class="titulo-seccion">Listado de alumnos activos</div>
+        <div class="acciones-topbar">
+            <a class="boton-icono" href="<?= BASE_URL ?>/admin/alumnos/crear?origen=matriculados" title="Nuevo">&#43;</a>
+            <a href="#" onclick="toggleFiltros(); return false;" class="boton-icono" title="Filtrar">&#9776;</a>
+        </div>
+    </div>
+    <div id="panel-filtros" style="display: none;">
+        <form method="GET" action="<?= BASE_URL ?>/admin/matriculados" class="profesor-form-grid">
+            <input type="text" name="nombre" placeholder="Nombre o apellidos"value="<?= htmlspecialchars($_GET['nombre'] ?? '') ?>">
+            <input type="text" name="telefono" placeholder="Teléfono"value="<?= htmlspecialchars($_GET['telefono'] ?? '') ?>">
+            <select name="nivel">
+                <option value="">Nivel</option>
+                <option value="iniciacion">Iniciación</option>
+                <option value="intermedio">Intermedio</option>
+                <option value="avanzado">Avanzado</option>
+            </select>
+            <select name="grupo_id">
+                <option value="">Grupo</option>
+                <?php foreach ($grupos as $grupo): ?>
+                    <option value="<?= $grupo['id'] ?>"
+                        <?= (($_GET['grupo_id'] ?? '') == $grupo['id']) ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($grupo['nombre']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button class="boton-principal boton-auto">Filtrar</button>
+            <a href="#" onclick="toggleMasFiltros(); return false;" class="badge badge-limpiar">Mostrar más filtros</a>
+            <div id="filtros-extra" style="display: none;" class="profesor-form-grid">
+                <div>
+                    <label>Fecha registro</label>
+                    <input type="date" name="fecha_registro"
+                        value="<?= htmlspecialchars($_GET['fecha_registro'] ?? '') ?>">
+                </div>
+                <div>
+                    <label>Primera clase</label>
+                    <input type="date" name="fecha_primera_clase"
+                        value="<?= htmlspecialchars($_GET['fecha_primera_clase'] ?? '') ?>">
+                </div>
+            </div>
+            <a href="<?= BASE_URL ?>/admin/matriculados" class="badge badge-limpiar">Limpiar</a>
+        </form>
+    </div>
+    <div class="tabla-scroll">
+        <table class="tabla-profesor">
+            <thead><tr><th>Alumno</th><th>Grupo</th><th>Acciones</th></tr></thead>
+            <tbody>
+                <?php if (empty($alumnos)): ?><tr><td colspan="3" class="vacio-tabla">No hay alumnos matriculados.</td></tr><?php endif; ?>
+                <?php foreach ($alumnos as $alumno): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($alumno['nombre'] . ' ' . $alumno['apellidos']) ?></td>
+                        <td><?= htmlspecialchars($alumno['grupo_nombre'] ?: 'Sin grupo asignado') ?></td>
+                        <td class="acciones-profesor">
+                            <a class="badge badge-accion" href="<?= BASE_URL ?>/admin/alumnos/detalle?id=<?= (int)$alumno['id'] ?>&origen=matriculados">Ver detalle</a>
+                            <a class="badge badge-anular" title="Editar alumno"href="<?= BASE_URL ?>/admin/alumnos/editar?id=<?= (int)$alumno['id'] ?>&origen=matriculados">&#9998;</a>
+                        </td>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function toggleFiltros() {
+    const panel = document.getElementById('panel-filtros');
+    if (!panel) return;
+    panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+}
+
+function toggleMasFiltros() {
+    const panel = document.getElementById('filtros-extra');
+    if (!panel) return;
+    panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+}
+</script>
+
+<?php require ROOT . '/app/views/admin/partials/footer.php'; ?>
