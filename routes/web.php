@@ -61,13 +61,17 @@ if ($uri === '/admin/grupos') {
     exit;
 }
 
-// Esta ruta precesa la URL de edición de grupos
+// Esta ruta procesa la URL de edición de grupos
 if ($uri === '/admin/grupos/editar') {
     require_once ROOT . '/app/controllers/AdminController.php';
     (new AdminController())->editarGrupo();
     exit;
 }
-
+if ($uri === '/admin/grupos/actualizar') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->actualizarGrupo();
+    exit;
+}
 
 if ($uri === '/admin/especiales') {
     require_once ROOT . '/app/controllers/AdminController.php';

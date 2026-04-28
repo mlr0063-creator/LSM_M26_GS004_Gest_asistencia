@@ -177,59 +177,50 @@ foreach ($salas as $sala) {
                 ?>
 
                 <!-- Tarjeta individual de grupo -->
-                <article class="admin-group-card" style="margin-bottom: 18px;">
-                    <!-- Cabecera del grupo -->
-                    <div class="admin-group-head">
-                        <div style="flex: 1;">
-                            <h2><?= htmlspecialchars($tituloGrupo) ?></h2>
+              <article class="admin-group-card" style="margin-bottom: 18px;">
 
-                            <div class="admin-group-meta">
-                                <span>🗓️ <?= htmlspecialchars(ucfirst($grupo['dia_semana'] ?? '') . ' ' . substr($grupo['hora_inicio'] ?? '00:00:00', 0, 5)) ?></span>
-                                <span>👨‍🏫 <?= htmlspecialchars($grupo['profesor_nombre'] ?: 'Sin profesor') ?></span>
-                            </div>
+    <div class="admin-group-head">
+        <div style="flex: 1;">
+            <h2><?= htmlspecialchars($tituloGrupo) ?></h2>
 
-                            <div class="admin-group-meta">
-                                <span>📍 <?= htmlspecialchars(($grupo['espacio_nombre'] ?? 'Sin espacio') . ' - ' . ($grupo['sala_nombre'] ?? 'Sin sala')) ?></span>
-                            </div>
-                        </div>
+            <div class="admin-group-meta">
+                <span>🗓️ <?= htmlspecialchars(ucfirst($grupo['dia_semana'] ?? '') . ' ' . substr($grupo['hora_inicio'] ?? '00:00:00', 0, 5)) ?></span>
+                <span>👨‍🏫 <?= htmlspecialchars($grupo['profesor_nombre'] ?: 'Sin profesor') ?></span>
+                <span>📍 <?= htmlspecialchars(($grupo['espacio_nombre'] ?? 'Sin espacio') . ' - ' . ($grupo['sala_nombre'] ?? 'Sin sala')) ?></span>
+            </div>
+        </div>
 
-                        <!-- Resumen numérico a la derecha -->
-                        <div style="text-align: right; min-width: 120px;">
-                            <div style="font-size: 34px; font-weight: 700; line-height: 1;">
-                                <?= $totalAlumnos ?>/<?= $maxAlumnos ?>
-                            </div>
-                            <div style="font-size: 13px; color: #666;">Alumnos</div>
-                            <div style="margin-top: 8px; font-size: 13px; color: #16a34a;">
-                                <?= $plazasLibres ?> plazas libres
-                            </div>
-                        </div>
-                    </div>
+        <div style="text-align: right; min-width: 120px;">
+            <div style="font-size: 34px; font-weight: 700; line-height: 1;">
+                <?= $totalAlumnos ?>/<?= $maxAlumnos ?>
+            </div>
+            <div style="font-size: 13px; color: #666;">Alumnos</div>
+            <div style="margin-top: 8px; font-size: 13px; color: #16a34a;">
+                <?= $plazasLibres ?> plazas libres
+            </div>
+        </div>
+    </div>
 
-                    <!-- Texto de ocupación -->
-                    <p style="margin-top: 14px; margin-bottom: 6px; font-size: 13px;">
-                        Ocupación <?= $porcentaje ?>%
-                    </p>
+    <p style="margin-top: 14px; margin-bottom: 6px; font-size: 13px;">
+        Ocupación <?= $porcentaje ?>%
+    </p>
 
-                    <!-- Barra de progreso -->
-                    <div class="admin-progress">
-                        <div style="width: <?= $porcentaje ?>%; background: <?= $colorBarra ?>;"></div>
-                    </div>
+    <div class="admin-progress">
+        <div style="width: <?= $porcentaje ?>%; background: <?= $colorBarra ?>;"></div>
+    </div>
 
-                    <!-- Pie de tarjeta:
-                         izquierda -> badge nivel
-                         derecha -> acciones
-                    -->
-                    <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
-                        <span class="badge">
-                            <?= htmlspecialchars(ucfirst($grupo['nivel'] ?? 'Sin nivel')) ?>
-                        </span>
+    <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <span class="badge">
+            <?= htmlspecialchars(ucfirst($grupo['nivel'] ?? 'Sin nivel')) ?>
+        </span>
 
-                        <div class="acciones-profesor">
-                            <a href="/Teatro_Punto_Partida/admin/grupos/editar?id=<?= $grupo['id'] ?>" class="badge badge-accion">Editar</a>
-                            <!--<button type="button" class="badge badge-accion">Editar</button>-->
-                            <button type="button" class="badge badge-anular">Ver alumnos</button>
-                        </div>
-                    </div>
+        <div class="acciones-profesor">
+            <a href="<?= BASE_URL ?>/admin/grupos/editar?id=<?= $grupo['id'] ?>" class="badge badge-accion">Editar</a>
+            <a href="<?= BASE_URL ?>/admin/grupos/alumnos?id=<?= $grupo['id'] ?>" class="badge badge-anular">Ver alumnos</a>
+        </div>
+    </div>
+
+</article>
                 </article>
             <?php endforeach; ?>
         </section>
