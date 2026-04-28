@@ -515,4 +515,9 @@ class AdminController {
 
         $this->redirect('/admin/alumnos/detalle?id=' . $id . '&origen=' . $origen, 'actualizado');
     }
+    // Método para manejar la edición de grupos (en construcción)
+    public function editarGrupo()
+{
+    echo "Pantalla editar grupo en construcción";
+}
 }

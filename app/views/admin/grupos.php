@@ -225,7 +225,8 @@ foreach ($salas as $sala) {
                         </span>
 
                         <div class="acciones-profesor">
-                            <button type="button" class="badge badge-accion">Editar</button>
+                            <a href="/Teatro_Punto_Partida/admin/grupos/editar?id=<?= $grupo['id'] ?>" class="badge badge-accion">Editar</a>
+                            <!--<button type="button" class="badge badge-accion">Editar</button>-->
                             <button type="button" class="badge badge-anular">Ver alumnos</button>
                         </div>
                     </div>
