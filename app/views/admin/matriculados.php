@@ -19,18 +19,28 @@
             <a href="#" onclick="toggleFiltros(); return false;" class="boton-icono" title="Filtrar">&#9776;</a>
         </div>
     </div>
-    <div id="panel-filtros" style="display: none;">
-        <form method="GET" action="<?= BASE_URL ?>/admin/matriculados" class="profesor-form-grid">
-            <input type="text" name="nombre" placeholder="Nombre o apellidos"value="<?= htmlspecialchars($_GET['nombre'] ?? '') ?>">
-            <input type="text" name="telefono" placeholder="Teléfono"value="<?= htmlspecialchars($_GET['telefono'] ?? '') ?>">
+    
+<div id="panel-filtros" style="display: none;">
+
+    <form method="GET" action="<?= BASE_URL ?>/admin/matriculados">
+
+        <div class="profesor-form-grid">
+            <input type="text" name="nombre" placeholder="Nombre o apellidos"
+                value="<?= htmlspecialchars($_GET['nombre'] ?? '') ?>">
+
+            <input type="text" name="telefono" placeholder="Teléfono"
+                value="<?= htmlspecialchars($_GET['telefono'] ?? '') ?>">
+
             <select name="nivel">
                 <option value="">Nivel</option>
                 <option value="iniciacion">Iniciación</option>
                 <option value="intermedio">Intermedio</option>
                 <option value="avanzado">Avanzado</option>
             </select>
+
             <select name="grupo_id">
                 <option value="">Grupo</option>
+
                 <?php foreach ($grupos as $grupo): ?>
                     <option value="<?= $grupo['id'] ?>"
                         <?= (($_GET['grupo_id'] ?? '') == $grupo['id']) ? 'selected' : '' ?>>
@@ -38,23 +48,43 @@
                     </option>
                 <?php endforeach; ?>
             </select>
-            <button class="boton-principal boton-auto">Filtrar</button>
-            <a href="#" onclick="toggleMasFiltros(); return false;" class="badge badge-limpiar">Mostrar más filtros</a>
-            <div id="filtros-extra" style="display: none;" class="profesor-form-grid">
-                <div>
-                    <label>Fecha registro</label>
-                    <input type="date" name="fecha_registro"
-                        value="<?= htmlspecialchars($_GET['fecha_registro'] ?? '') ?>">
-                </div>
-                <div>
-                    <label>Primera clase</label>
-                    <input type="date" name="fecha_primera_clase"
-                        value="<?= htmlspecialchars($_GET['fecha_primera_clase'] ?? '') ?>">
-                </div>
+        </div>
+
+        <div id="filtros-extra" style="display: none;" class="profesor-form-grid">
+            <div>
+                <label>Fecha registro</label>
+                <input type="date" name="fecha_registro"
+                    value="<?= htmlspecialchars($_GET['fecha_registro'] ?? '') ?>">
             </div>
-            <a href="<?= BASE_URL ?>/admin/matriculados" class="badge badge-limpiar">Limpiar</a>
-        </form>
-    </div>
+
+            <div>
+                <label>Primera clase</label>
+                <input type="date" name="fecha_primera_clase"
+                    value="<?= htmlspecialchars($_GET['fecha_primera_clase'] ?? '') ?>">
+            </div>
+        </div>
+
+        <div class="acciones-filtros">
+            <button class="boton-principal boton-auto">
+                Filtrar
+            </button>
+
+            <a href="#"
+               onclick="toggleMasFiltros(); return false;"
+               class="badge badge-limpiar">
+               Mostrar más filtros
+            </a>
+
+            <a href="<?= BASE_URL ?>/admin/matriculados"
+               class="badge badge-limpiar">
+               Limpiar
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
     <div class="tabla-scroll">
         <table class="tabla-profesor">
             <thead><tr><th>Alumno</th><th>Grupo</th><th>Acciones</th></tr></thead>
