@@ -525,9 +525,35 @@ class AdminController {
 
         $this->redirect('/admin/alumnos/detalle?id=' . $id . '&origen=' . $origen, 'actualizado');
     }
+    //Método para eliminar (poner como baja) a un alumno en matriculados
+    public function eliminarAlumno(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/admin/matriculados');
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+
+        if ($id <= 0) {
+            header('Location: ' . BASE_URL . '/admin/matriculados');
+            exit;
+        }
+
+        global $conexion;
+
+        $stmt = $conexion->prepare("UPDATE alumno SET estado = 'baja' WHERE id = ?");
+
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+
+        header('Location: ' . BASE_URL . '/admin/matriculados');
+        exit;
+    }
+
+
+
     // Método para mostrar el formulario de edición de un grupo
-    public function editarGrupo()
-{
+    public function editarGrupo() {
         require ROOT . '/config/database.php';
 
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -535,32 +561,31 @@ class AdminController {
         $consulta = "SELECT * FROM grupo WHERE id = $id LIMIT 1";
         $resultado = $conexion->query($consulta);
 
-    if (!$resultado || $resultado->num_rows === 0) {
+        if (!$resultado || $resultado->num_rows === 0) {
         die('Grupo no encontrado');
+        }
+
+        $grupo = $resultado->fetch_assoc();
+
+        require ROOT . '/app/views/admin/editar_grupo.php';
     }
-
-    $grupo = $resultado->fetch_assoc();
-
-    require ROOT . '/app/views/admin/editar_grupo.php';
-}
     // Método para procesar la actualización de un grupo
-    public function actualizarGrupo()
-{
+    public function actualizarGrupo() {
     require ROOT . '/config/database.php';
 
-    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    $nombre = trim($_POST['nombre'] ?? '');
-    $nivel = trim($_POST['nivel'] ?? '');
+        $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+        $nombre = trim($_POST['nombre'] ?? '');
+        $nivel = trim($_POST['nivel'] ?? '');
 
-    if ($id <= 0 || $nombre === '' || $nivel === '') {
-        die('Faltan datos obligatorios');
-    }
+        if ($id <= 0 || $nombre === '' || $nivel === '') {
+            die('Faltan datos obligatorios');
+        }
 
-    $stmt = $conexion->prepare("UPDATE grupo SET nombre = ?, nivel = ? WHERE id = ?");
-    $stmt->bind_param("ssi", $nombre, $nivel, $id);
-    $stmt->execute();
+        $stmt = $conexion->prepare("UPDATE grupo SET nombre = ?, nivel = ? WHERE id = ?");
+        $stmt->bind_param("ssi", $nombre, $nivel, $id);
+        $stmt->execute();
 
-    header('Location: ' . BASE_URL . '/admin/grupos');
-    exit;
-}
-}   
+        header('Location: ' . BASE_URL . '/admin/grupos');
+        exit;
+        }
+    }   

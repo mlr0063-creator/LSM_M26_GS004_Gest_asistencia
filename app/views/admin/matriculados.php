@@ -87,6 +87,10 @@
                         <td class="acciones-profesor">
                             <a class="badge badge-accion" href="<?= BASE_URL ?>/admin/alumnos/detalle?id=<?= (int)$alumno['id'] ?>&origen=matriculados">Ver detalle</a>
                             <a class="badge badge-anular" title="Editar alumno"href="<?= BASE_URL ?>/admin/alumnos/editar?id=<?= (int)$alumno['id'] ?>&origen=matriculados">&#9998;</a>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/alumnos/eliminar">
+                                <input type="hidden" name="id" value="<?= (int)$alumno['id'] ?>">
+                                <button type="submit"class="badge badge-eliminar"onclick="return confirm('¿Eliminar este alumno?')">🗑</button>
+                            </form>
                         </td>
                 <?php endforeach; ?>
             </tbody>

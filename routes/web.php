@@ -72,6 +72,11 @@ if ($uri === '/admin/grupos/actualizar') {
     (new AdminController())->actualizarGrupo();
     exit;
 }
+if ($uri === '/admin/alumnos/eliminar' && $metodo === 'POST') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->eliminarAlumno();
+    exit;
+}
 
 if ($uri === '/admin/especiales') {
     require_once ROOT . '/app/controllers/AdminController.php';
