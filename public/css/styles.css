@@ -300,6 +300,9 @@ body {
 .badge-limpiar {display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: #666;}
 .badge-limpiar:visited {color: #666;}
 .badge-limpiar:hover {color: #DC2626;}
+.acciones-filtros .boton-principal,
+.acciones-filtros .badge-limpiar {height: 44px;padding: 0 18px;display: inline-flex;align-items: center;justify-content: center;}
+.badge-limpiar {border: 1px solid #CCC;background: #FAFAFA;}
 
 
 @media (max-width: 980px) {

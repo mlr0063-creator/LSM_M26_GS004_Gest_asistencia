@@ -188,9 +188,13 @@ class AdminController {
             $tipos .= 's';
         }
         if (!empty($_GET['grupo_id'])) {
-            $sql .= " AND ag.grupo_id = ?";
-            $params[] = $_GET['grupo_id'];
-            $tipos .= 'i';
+            if ($_GET['grupo_id'] === 'sin_grupo') {
+                $where[] = "a.grupo_id IS NULL";
+            } else {
+                $where[] = "a.grupo_id = ?";
+                $params[] = (int)$_GET['grupo_id'];
+                $types .= 'i';
+            }
         }
 
         if (!empty($_GET['fecha_registro'])) {
@@ -216,10 +220,16 @@ class AdminController {
 
         $metricas = [
             'total_alumnos' => count($alumnos),
-            'bloques_pagados' => (int)$conexion->query("SELECT COUNT(*) total FROM bloque_pago WHERE pagado = TRUE")->fetch_assoc()['total'],
-            'bloques_pendientes' => (int)$conexion->query("SELECT COUNT(*) total FROM bloque_pago WHERE pagado = FALSE")->fetch_assoc()['total'],
-            'grupos_activos' => (int)$conexion->query("SELECT COUNT(*) total FROM grupo WHERE activo = TRUE")->fetch_assoc()['total'],
+            'con_grupo' => 0,
+            'sin_grupo' => 0,
         ];
+        foreach ($alumnos as $alumno) {
+            if (!empty($alumno['grupo_nombre'])) {
+                $metricas['con_grupo']++;
+            } else {
+                $metricas['sin_grupo']++;
+            }
+        }       
 
         $grupos_result = $conexion->query("SELECT id, nombre FROM grupo WHERE activo = TRUE ORDER BY nombre");
         $grupos = $grupos_result ? $grupos_result->fetch_all(MYSQLI_ASSOC) : [];

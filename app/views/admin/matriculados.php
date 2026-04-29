@@ -5,9 +5,8 @@
 
 <section class="tarjetas tarjetas-profesor">
     <article class="tarjeta tarjeta-negra"><div class="tarjeta-etiqueta">Total alumnos</div><div class="tarjeta-valor-grande"><?= $metricas['total_alumnos'] ?></div></article>
-    <article class="tarjeta tarjeta-roja"><div class="tarjeta-etiqueta">Bloques pagados</div><div class="tarjeta-valor-grande"><?= $metricas['bloques_pagados'] ?></div></article>
-    <article class="tarjeta tarjeta-negra"><div class="tarjeta-etiqueta">Bloques pendientes</div><div class="tarjeta-valor-grande"><?= $metricas['bloques_pendientes'] ?></div></article>
-    <article class="tarjeta tarjeta-roja"><div class="tarjeta-etiqueta">Grupos activos</div><div class="tarjeta-valor-grande"><?= $metricas['grupos_activos'] ?></div></article>
+    <article class="tarjeta tarjeta-roja"><div class="tarjeta-etiqueta">Con grupo asignado</div><div class="tarjeta-valor-grande"><?= $metricas['con_grupo'] ?></div></article>
+    <article class="tarjeta tarjeta-negra"><div class="tarjeta-etiqueta">Sin grupo asignado</div><div class="tarjeta-valor-grande"><?= $metricas['sin_grupo'] ?></div></article>
 </section>
 
 
@@ -20,7 +19,7 @@
         </div>
     </div>
     
-<div id="panel-filtros" style="display: none;">
+<div id="panel-filtros" style="display: <?= isset($_GET['mostrar_filtros']) || !empty($_GET) ? 'block' : 'none'  ?>;">
 
     <form method="GET" action="<?= BASE_URL ?>/admin/matriculados">
 
@@ -40,7 +39,9 @@
 
             <select name="grupo_id">
                 <option value="">Grupo</option>
-
+                <option value="sin_grupo"
+                    <?= (($_GET['grupo_id'] ?? '') === 'sin_grupo') ? 'selected' : '' ?>>Sin grupo asignado
+                </option>
                 <?php foreach ($grupos as $grupo): ?>
                     <option value="<?= $grupo['id'] ?>"
                         <?= (($_GET['grupo_id'] ?? '') == $grupo['id']) ? 'selected' : '' ?>>
@@ -50,7 +51,7 @@
             </select>
         </div>
 
-        <div id="filtros-extra" style="display: none;" class="profesor-form-grid">
+        <div id="filtros-extra" style="display: <?= (!empty($_GET['fecha_registro']) || !empty($_GET['fecha_primera_clase'])) ? 'grid' : 'none' ?>;" class="profesor-form-grid">
             <div>
                 <label>Fecha registro</label>
                 <input type="date" name="fecha_registro"
@@ -65,20 +66,9 @@
         </div>
 
         <div class="acciones-filtros">
-            <button class="boton-principal boton-auto">
-                Filtrar
-            </button>
-
-            <a href="#"
-               onclick="toggleMasFiltros(); return false;"
-               class="badge badge-limpiar">
-               Mostrar más filtros
-            </a>
-
-            <a href="<?= BASE_URL ?>/admin/matriculados"
-               class="badge badge-limpiar">
-               Limpiar
-            </a>
+            <button class="boton-principal boton-auto">Filtrar</button>
+            <a href="#"onclick="toggleMasFiltros(); return false;"class="badge badge-limpiar">Mostrar más filtros</a>
+            <a href="<?= BASE_URL ?>/admin/matriculados?mostrar_filtros=1"class="badge badge-limpiar">Limpiar</a>
         </div>
 
     </form>
