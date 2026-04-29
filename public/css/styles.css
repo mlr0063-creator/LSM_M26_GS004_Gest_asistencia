@@ -106,8 +106,12 @@ body {
 .profesor-form-grid select,
 .tabla-profesor input,
 .tabla-profesor select { width: 100%; padding: 11px 12px; border: 1px solid #E0E0E0; background: #FAFAFA; color: #1A1A1A; font-size: 14px; font-family: inherit; }
-.profesor-form-grid input:focus,
-.profesor-form-grid select:focus,
+.profesor-form-grid input,
+.profesor-form-grid select,
+.filtros-extra-grid input,
+.filtros-extra-grid select,
+.tabla-profesor input,
+.tabla-profesor select {width: 100%;padding: 11px 12px;border: 1px solid #E0E0E0;background: #FAFAFA;color: #1A1A1A;font-size: 14px;font-family: inherit;height: 44px;appearance: none;-webkit-appearance: none;}
 .tabla-profesor input:focus,
 .tabla-profesor select:focus { outline: none; border-color: #DC2626; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08); }
 .boton-profesor { width: 100%; margin-top: 0; }
@@ -303,6 +307,17 @@ body {
 .acciones-filtros .boton-principal,
 .acciones-filtros .badge-limpiar {height: 44px;padding: 0 18px;display: inline-flex;align-items: center;justify-content: center;}
 .badge-limpiar {border: 1px solid #CCC;background: #FAFAFA;}
+.filtros-extra-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.filtros-extra-grid input,
+.filtros-extra-grid select {
+    width: 100%;
+}
 
 
 @media (max-width: 980px) {

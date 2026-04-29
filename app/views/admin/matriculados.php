@@ -51,7 +51,7 @@
             </select>
         </div>
 
-        <div id="filtros-extra" style="display: <?= (!empty($_GET['fecha_registro']) || !empty($_GET['fecha_primera_clase'])) ? 'grid' : 'none' ?>;" class="profesor-form-grid">
+        <div id="filtros-extra"style="display: <?= (!empty($_GET['fecha_registro']) || !empty($_GET['fecha_primera_clase'])) ? 'grid' : 'none' ?>;"class="filtros-extra-grid">
             <div>
                 <label>Fecha registro</label>
                 <input type="date" name="fecha_registro"
@@ -104,7 +104,7 @@ function toggleFiltros() {
 function toggleMasFiltros() {
     const panel = document.getElementById('filtros-extra');
     if (!panel) return;
-    panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+    panel.style.display = (panel.style.display === 'none') ? 'grid' : 'none';
 }
 </script>
 
