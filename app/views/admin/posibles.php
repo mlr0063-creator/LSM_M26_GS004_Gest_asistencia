@@ -22,50 +22,55 @@
 
 <!-- Añado filtro para tabla-->
     <div id= "panel-filtros" style="display: none;">
-        <form method="GET" action="<?= BASE_URL ?>/admin/posibles" class="profesor-form-grid">
-        <input type="text" name="nombre" placeholder="Nombre"
-            value="<?= htmlspecialchars($_GET['nombre'] ?? '') ?>">
-        <input type="text" name="email" placeholder="Email"
-            value="<?= htmlspecialchars($_GET['email'] ?? '') ?>">
-        <input type="text" name="telefono" placeholder="Teléfono"
-            value="<?= htmlspecialchars($_GET['telefono'] ?? '') ?>">
-        <select name="nivel">
-            <option value="">Nivel</option>
-            <option value="iniciacion">Iniciación</option>
-            <option value="intermedio">Intermedio</option>
-            <option value="avanzado">Avanzado</option>
-        </select>
-        <select name="tipo_interes">
-            <option value="">Tipo interés</option>
-            <option value="intensivo">Intensivo</option>
-            <option value="ex_alumno">Ex alumno</option>
-        </select>
-        <select name="clase_prueba">
-            <option value="">Clase prueba</option>
-            <option value="1">Sí</option>
-            <option value="0">No</option>
-        </select>
-        <button class="boton-principal boton-auto">Filtrar</button>
-        <a href="#" onclick="toggleMasFiltros(); return false;" class="badge badge-limpiar" title="Mostrar más filtros">Mostrar más filtros</a>
+        <form method="GET" action="<?= BASE_URL ?>/admin/posibles">
+            <div class="profesor-form-grid">
+                <input type="text" name="nombre" placeholder="Nombre"
+                    value="<?= htmlspecialchars($_GET['nombre'] ?? '') ?>">
+                <input type="text" name="email" placeholder="Email"
+                    value="<?= htmlspecialchars($_GET['email'] ?? '') ?>">
+                <input type="text" name="telefono" placeholder="Teléfono"
+                    value="<?= htmlspecialchars($_GET['telefono'] ?? '') ?>">
+                <select name="nivel">
+                    <option value="">Nivel</option>
+                    <option value="iniciacion">Iniciación</option>
+                    <option value="intermedio">Intermedio</option>
+                    <option value="avanzado">Avanzado</option>
+                </select>
+                <select name="tipo_interes">
+                    <option value="">Tipo interés</option>
+                    <option value="intensivo">Intensivo</option>
+                    <option value="ex_alumno">Ex alumno</option>
+                </select>
+                <select name="clase_prueba">
+                    <option value="">Clase prueba</option>
+                    <option value="1">Sí</option>
+                    <option value="0">No</option>
+                </select>
+            </div>   
+
             <div id="filtros-extra" style="display: none;" class="profesor-form-grid">
-                <div>
-                    <label>Fecha interés</label>
-                    <input type="date" name="fecha_interes"
-                        value="<?= htmlspecialchars($_GET['fecha_interes'] ?? '') ?>">
-                </div>
-                <div>
-                    <label>Primera clase</label>
-                    <input type="date" name="fecha_primera_clase"
-                        value="<?= htmlspecialchars($_GET['fecha_primera_clase'] ?? '') ?>">
-                </div>
-                <div>
-                    <label>Fecha registro</label>
-                    <input type="date" name="fecha_registro"
-                        value="<?= htmlspecialchars($_GET['fecha_registro'] ?? '') ?>">
-                </div>
+                    <div>
+                        <label>Fecha interés</label>
+                        <input type="date" name="fecha_interes"
+                            value="<?= htmlspecialchars($_GET['fecha_interes'] ?? '') ?>">
+                    </div>
+                    <div>
+                        <label>Primera clase</label>
+                        <input type="date" name="fecha_primera_clase"
+                            value="<?= htmlspecialchars($_GET['fecha_primera_clase'] ?? '') ?>">
+                    </div>
+                    <div>
+                        <label>Fecha registro</label>
+                        <input type="date" name="fecha_registro"
+                            value="<?= htmlspecialchars($_GET['fecha_registro'] ?? '') ?>">
+                    </div>
             </div>
-        
-        <a href="<?= BASE_URL ?>/admin/posibles" class="badge badge-limpiar">Limpiar</a>
+
+            <div class="acciones-filtros">    
+                <button class="boton-principal boton-auto">Filtrar</button>
+                <a href="#" onclick="toggleMasFiltros(); return false;" class="badge badge-limpiar" title="Mostrar más filtros">Mostrar más filtros</a>           
+                <a href="<?= BASE_URL ?>/admin/posibles" class="badge badge-limpiar">Limpiar</a>
+            </div>
         </form>
 
 

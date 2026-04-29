@@ -300,6 +300,11 @@ body {
 .badge-limpiar {display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: #666;}
 .badge-limpiar:visited {color: #666;}
 .badge-limpiar:hover {color: #DC2626;}
+.badge-limpiar {border: 1px solid #CCC;background: #FAFAFA;}
+
+/* acciones botones filtros*/
+.acciones-filtros {display: flex;align-items: center;gap: 12px;margin-top: 16px;flex-wrap: wrap;}
+.acciones-filtros .badge-limpiar {height: 44px;padding: 0 18px;display: inline-flex;align-items: center;justify-content: center;}
 
 
 @media (max-width: 980px) {
@@ -451,6 +456,9 @@ body {
 .asist-boton-asiste:has(input:checked)  { background: #0F6E56; border-color: #0F6E56; color: #FFFFFF; }
 .asist-boton-avisado:has(input:checked) { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
 .asist-boton-ausente:has(input:checked) { background: #1A1A1A; border-color: #1A1A1A; color: #FFFFFF; }
+
+
+
 
 @media (max-width: 720px) {
     .asist-resumen { grid-template-columns: repeat(2, 1fr); }
