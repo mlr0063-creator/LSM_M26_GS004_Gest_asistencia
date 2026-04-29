@@ -79,6 +79,12 @@ if ($uri === '/admin/especiales') {
     exit;
 }
 
+if ($uri === '/admin/grupos/alumnos') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->alumnosGrupo();
+    exit;
+}
+
 if ($uri === '/admin/especiales/gestionar') {
     require_once ROOT . '/app/controllers/AdminController.php';
     (new AdminController())->gestionarEvento();

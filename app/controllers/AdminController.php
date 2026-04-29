@@ -533,7 +533,7 @@ class AdminController {
 
     require ROOT . '/app/views/admin/editar_grupo.php';
 }
-    // Método para procesar la actualización de un grupo
+    // Método para actualixar Grupo
     public function actualizarGrupo()
 {
     require ROOT . '/config/database.php';
@@ -552,5 +552,47 @@ class AdminController {
 
     header('Location: ' . BASE_URL . '/admin/grupos');
     exit;
+}
+// Método para ver alumnos de un grupo
+public function alumnosGrupo()
+{
+    require ROOT . '/config/database.php';
+
+    $idGrupo = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+    if ($idGrupo <= 0) {
+        die('Grupo no válido');
+    }
+
+     // Consulta para obtener los datos del grupo
+    $consultaGrupo = "SELECT * FROM grupo WHERE id = $idGrupo LIMIT 1";
+    $resultadoGrupo = $conexion->query($consultaGrupo);
+
+    if (!$resultadoGrupo || $resultadoGrupo->num_rows === 0) {
+        die('Grupo no encontrado');
+    }
+
+    $grupo = $resultadoGrupo->fetch_assoc();
+
+    // Consulta para obtener los alumnos del grupo
+    $consultaAlumnos = "
+        SELECT a.nombre, a.apellidos, a.email, a.telefono
+        FROM alumno_grupo ag
+        INNER JOIN alumno a ON ag.alumno_id = a.id
+        WHERE ag.grupo_id = $idGrupo
+        AND ag.activo = 1
+        ORDER BY a.nombre ASC
+        ";
+
+    $resultadoAlumnos = $conexion->query($consultaAlumnos);
+
+    $alumnos = [];
+
+    if ($resultadoAlumnos) {
+    while ($fila = $resultadoAlumnos->fetch_assoc()) {
+        $alumnos[] = $fila;
+    }
+    }
+    require ROOT . '/app/views/admin/alumnos_grupo.php';
 }
 }   
