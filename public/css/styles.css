@@ -89,6 +89,10 @@ body {
 .badge-avisada { background: #E1F5EE; color: #0F6E56; border-color: #0F6E56; }
 .badge-anular { background: #FFFFFF; color: #999; border-color: #CCC; cursor: pointer; font-size: 9px; padding: 3px 8px; transition: all 0.2s; }
 .badge-anular:hover { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+.badge-anular,
+.badge-eliminar {width: 36px;padding: 0;font-size: 12px;}
+.badge-eliminar {background: #FFFFFF;color: #DC2626;border-color: #DC2626;cursor: pointer;transition: all 0.2s;}
+.badge-eliminar:hover {background: #DC2626;color: #FFFFFF;}
 
 /* ─── AREA PROFESOR ───────────────────────────────────────────────────────── */
 .contenido-profesor { max-width: 1180px; }
@@ -122,6 +126,7 @@ body {
 .acciones-profesor { display: flex; align-items: center; gap: 8px; }
 .acciones-profesor form { display: inline-block; }
 .acciones-profesor .badge { text-decoration: none; }
+.acciones-profesor .badge {text-decoration: none;height: 36px;display: inline-flex;align-items: center;justify-content: center;}
 .vacio-tabla { text-align: center; color: #999; padding: 28px 12px; font-style: italic; }
 .celda-doble { min-width: 220px; }
 .celda-doble input + input,

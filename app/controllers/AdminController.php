@@ -515,6 +515,32 @@ class AdminController {
 
         $this->redirect('/admin/alumnos/detalle?id=' . $id . '&origen=' . $origen, 'actualizado');
     }
+
+    //Método para eliminar (dar de baja) a un alumno
+    public function eliminarAlumno(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/admin/posibles');
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+
+        if ($id <= 0) {
+            header('Location: ' . BASE_URL . '/admin/posibles');
+            exit;
+        }
+
+        global $conexion;
+
+        $stmt = $conexion->prepare("UPDATE alumno SET estado = 'baja' WHERE id = ?");
+
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+
+        header('Location: ' . BASE_URL . '/admin/posibles');
+        exit;
+    }
+
     // Método para mostrar el formulario de edición de un grupo
     public function editarGrupo()
 {
