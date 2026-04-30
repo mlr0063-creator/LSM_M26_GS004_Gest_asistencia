@@ -85,6 +85,26 @@ if ($uri === '/admin/grupos/alumnos') {
     exit;
 }
 
+if ($uri === '/admin/grupos/alumnos') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->alumnosGrupo();
+    exit;
+}
+
+if ($uri === '/admin/grupos/eliminar-alumno') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->eliminarAlumnoGrupo();
+    exit;
+}
+
+if ($uri === '/admin/grupos/agregar-alumno' && $metodo === 'POST') {
+    require_once ROOT . '/app/controllers/AdminController.php';
+    (new AdminController())->agregarAlumnoGrupo();
+    exit;
+}
+
+
+
 if ($uri === '/admin/especiales/gestionar') {
     require_once ROOT . '/app/controllers/AdminController.php';
     (new AdminController())->gestionarEvento();

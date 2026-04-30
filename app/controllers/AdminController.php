@@ -576,7 +576,7 @@ public function alumnosGrupo()
 
     // Consulta para obtener los alumnos del grupo
     $consultaAlumnos = "
-        SELECT a.nombre, a.apellidos, a.email, a.telefono
+        SELECT a.id AS alumno_id, a.nombre, a.apellidos, a.email, a.telefono
         FROM alumno_grupo ag
         INNER JOIN alumno a ON ag.alumno_id = a.id
         WHERE ag.grupo_id = $idGrupo
@@ -593,6 +593,99 @@ public function alumnosGrupo()
         $alumnos[] = $fila;
     }
     }
+    $consultaDisponibles = "
+    SELECT id, nombre, apellidos
+    FROM alumno
+    WHERE estado = 'matriculado'
+    AND id NOT IN (
+    SELECT alumno_id
+    FROM alumno_grupo
+    WHERE grupo_id = $idGrupo
+    )
+    ORDER BY nombre ASC";
+
+$resultadoDisponibles = $conexion->query($consultaDisponibles);
+
+$alumnosDisponibles = [];
+
+if ($resultadoDisponibles) {
+    while ($fila = $resultadoDisponibles->fetch_assoc()) {
+        $alumnosDisponibles[] = $fila;
+    }
+}
+
+$consultaDisponibles = "
+SELECT id, nombre, apellidos
+FROM alumno
+WHERE estado = 'matriculado'
+AND id NOT IN (
+    SELECT alumno_id
+    FROM alumno_grupo
+    WHERE grupo_id = $idGrupo
+)
+ORDER BY nombre ASC
+";
+
+$resultadoDisponibles = $conexion->query($consultaDisponibles);
+
+$alumnosDisponibles = [];
+
+if ($resultadoDisponibles) {
+    while ($fila = $resultadoDisponibles->fetch_assoc()) {
+        $alumnosDisponibles[] = $fila;
+    }
+}
     require ROOT . '/app/views/admin/alumnos_grupo.php';
 }
+
+// Método para eliminar un alumno de un grupo
+public function eliminarAlumnoGrupo()
+{
+    require ROOT . '/config/database.php';
+
+    $idGrupo = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $idAlumno = isset($_GET['alumno']) ? (int) $_GET['alumno'] : 0;
+
+    if ($idGrupo <= 0 || $idAlumno <= 0) {
+        die('Datos no válidos');
+    }
+
+    $stmt = $conexion->prepare("
+        DELETE FROM alumno_grupo
+        WHERE grupo_id = ?
+        AND alumno_id = ?
+    ");
+
+    $stmt->bind_param("ii", $idGrupo, $idAlumno);
+    $stmt->execute();
+
+    header('Location: ' . BASE_URL . '/admin/grupos/alumnos?id=' . $idGrupo);
+    exit;
+}
+
+// Método para agregar un alumno a un grupo
+public function agregarAlumnoGrupo()
+{
+    require ROOT . '/config/database.php';
+
+    $idGrupo = isset($_POST['grupo_id']) ? (int) $_POST['grupo_id'] : 0;
+    $idAlumno = isset($_POST['alumno_id']) ? (int) $_POST['alumno_id'] : 0;
+
+    if ($idGrupo <= 0 || $idAlumno <= 0) {
+        die('Datos no válidos');
+    }
+
+    $stmt = $conexion->prepare("
+        INSERT INTO alumno_grupo (alumno_id, grupo_id, activo)
+        VALUES (?, ?, 1)
+    ");
+
+    $stmt->bind_param("ii", $idAlumno, $idGrupo);
+    $stmt->execute();
+
+    header('Location: ' . BASE_URL . '/admin/grupos/alumnos?id=' . $idGrupo);
+    exit;
+}
+
+
 }   

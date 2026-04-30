@@ -1,4 +1,8 @@
 <?php
+/** @var array $grupos */
+/** @var array $salas */
+
+
 /**
  * Nombre del usuario logueado para mostrarlo en la cabecera.
  * Si no existe en sesión, usamos "Lucía" como respaldo.
