@@ -188,9 +188,13 @@ class AdminController {
             $tipos .= 's';
         }
         if (!empty($_GET['grupo_id'])) {
-            $sql .= " AND ag.grupo_id = ?";
-            $params[] = $_GET['grupo_id'];
-            $tipos .= 'i';
+            if ($_GET['grupo_id'] === 'sin_grupo') {
+                $where[] = "a.grupo_id IS NULL";
+            } else {
+                $where[] = "a.grupo_id = ?";
+                $params[] = (int)$_GET['grupo_id'];
+                $types .= 'i';
+            }
         }
 
         if (!empty($_GET['fecha_registro'])) {
@@ -216,10 +220,16 @@ class AdminController {
 
         $metricas = [
             'total_alumnos' => count($alumnos),
-            'bloques_pagados' => (int)$conexion->query("SELECT COUNT(*) total FROM bloque_pago WHERE pagado = TRUE")->fetch_assoc()['total'],
-            'bloques_pendientes' => (int)$conexion->query("SELECT COUNT(*) total FROM bloque_pago WHERE pagado = FALSE")->fetch_assoc()['total'],
-            'grupos_activos' => (int)$conexion->query("SELECT COUNT(*) total FROM grupo WHERE activo = TRUE")->fetch_assoc()['total'],
+            'con_grupo' => 0,
+            'sin_grupo' => 0,
         ];
+        foreach ($alumnos as $alumno) {
+            if (!empty($alumno['grupo_nombre'])) {
+                $metricas['con_grupo']++;
+            } else {
+                $metricas['sin_grupo']++;
+            }
+        }       
 
         $grupos_result = $conexion->query("SELECT id, nombre FROM grupo WHERE activo = TRUE ORDER BY nombre");
         $grupos = $grupos_result ? $grupos_result->fetch_all(MYSQLI_ASSOC) : [];
@@ -516,8 +526,7 @@ class AdminController {
         $this->redirect('/admin/alumnos/detalle?id=' . $id . '&origen=' . $origen, 'actualizado');
     }
     // Método para mostrar el formulario de edición de un grupo
-    public function editarGrupo()
-{
+    public function editarGrupo() {
         require ROOT . '/config/database.php';
 
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -525,34 +534,35 @@ class AdminController {
         $consulta = "SELECT * FROM grupo WHERE id = $id LIMIT 1";
         $resultado = $conexion->query($consulta);
 
-    if (!$resultado || $resultado->num_rows === 0) {
+        if (!$resultado || $resultado->num_rows === 0) {
         die('Grupo no encontrado');
-    }
+        }
 
-    $grupo = $resultado->fetch_assoc();
+        $grupo = $resultado->fetch_assoc();
 
     require ROOT . '/app/views/admin/editar_grupo.php';
 }
-    // Método para actualixar Grupo
+    // Método para procesar la actualización de un grupo
     public function actualizarGrupo()
 {
     require ROOT . '/config/database.php';
 
-    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-    $nombre = trim($_POST['nombre'] ?? '');
-    $nivel = trim($_POST['nivel'] ?? '');
+        $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+        $nombre = trim($_POST['nombre'] ?? '');
+        $nivel = trim($_POST['nivel'] ?? '');
 
-    if ($id <= 0 || $nombre === '' || $nivel === '') {
-        die('Faltan datos obligatorios');
-    }
+        if ($id <= 0 || $nombre === '' || $nivel === '') {
+            die('Faltan datos obligatorios');
+        }
 
-    $stmt = $conexion->prepare("UPDATE grupo SET nombre = ?, nivel = ? WHERE id = ?");
-    $stmt->bind_param("ssi", $nombre, $nivel, $id);
-    $stmt->execute();
+        $stmt = $conexion->prepare("UPDATE grupo SET nombre = ?, nivel = ? WHERE id = ?");
+        $stmt->bind_param("ssi", $nombre, $nivel, $id);
+        $stmt->execute();
 
     header('Location: ' . BASE_URL . '/admin/grupos');
     exit;
 }
+
 // Método para ver alumnos de un grupo
 public function alumnosGrupo()
 {
@@ -686,6 +696,7 @@ public function agregarAlumnoGrupo()
     header('Location: ' . BASE_URL . '/admin/grupos/alumnos?id=' . $idGrupo);
     exit;
 }
+
 
 
 }   

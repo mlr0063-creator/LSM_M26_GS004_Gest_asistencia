@@ -89,6 +89,12 @@ body {
 .badge-avisada { background: #E1F5EE; color: #0F6E56; border-color: #0F6E56; }
 .badge-anular { background: #FFFFFF; color: #999; border-color: #CCC; cursor: pointer; font-size: 9px; padding: 3px 8px; transition: all 0.2s; }
 .badge-anular:hover { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+.badge-anular,
+.badge-eliminar {width: 36px;padding: 0;font-size: 12px;}
+
+.badge-eliminar {background: #FFFFFF;color: #DC2626;border-color: #DC2626;cursor: pointer;transition: all 0.2s;}
+.badge-eliminar:hover {background: #DC2626;color: #FFFFFF;}
+
 
 /* ─── AREA PROFESOR ───────────────────────────────────────────────────────── */
 .contenido-profesor { max-width: 1180px; }
@@ -104,10 +110,20 @@ body {
 .profesor-form-grid-amplio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .profesor-form-grid input,
 .profesor-form-grid select,
+.filtros-extra-grid input,
+.filtros-extra-grid select,
 .tabla-profesor input,
 .tabla-profesor select { width: 100%; padding: 11px 12px; border: 1px solid #E0E0E0; background: #FAFAFA; color: #1A1A1A; font-size: 14px; font-family: inherit; }
 .profesor-form-grid input:focus,
 .profesor-form-grid select:focus,
+.filtros-extra-grid input:focus,
+.filtros-extra-grid select:focus,
+.profesor-form-grid input,
+.profesor-form-grid select,
+.filtros-extra-grid input,
+.filtros-extra-grid select,
+.tabla-profesor input,
+.tabla-profesor select {width: 100%;padding: 11px 12px;border: 1px solid #E0E0E0;background: #FAFAFA;color: #1A1A1A;font-size: 14px;font-family: inherit;height: 44px;appearance: none;-webkit-appearance: none;}
 .tabla-profesor input:focus,
 .tabla-profesor select:focus { outline: none; border-color: #DC2626; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08); }
 .boton-profesor { width: 100%; margin-top: 0; }
@@ -118,6 +134,8 @@ body {
 .acciones-profesor { display: flex; align-items: center; gap: 8px; }
 .acciones-profesor form { display: inline-block; }
 .acciones-profesor .badge { text-decoration: none; }
+.acciones-profesor .badge {text-decoration: none;height: 36px;display: inline-flex;align-items: center;justify-content: center;}
+.acciones-profesor .badge {height: 36px;display: inline-flex;align-items: center;justify-content: center;padding: 0 12px;}
 .vacio-tabla { text-align: center; color: #999; padding: 28px 12px; font-style: italic; }
 .celda-doble { min-width: 220px; }
 .celda-doble input + input,
@@ -300,7 +318,25 @@ body {
 .badge-limpiar {display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: #666;}
 .badge-limpiar:visited {color: #666;}
 .badge-limpiar:hover {color: #DC2626;}
+.badge-limpiar {border: 1px solid #CCC;background: #FAFAFA;}
+.acciones-filtros .boton-principal,
+.acciones-filtros .badge-limpiar {height: 44px;padding: 0 18px;display: inline-flex;align-items: center;justify-content: center;}
+.badge-limpiar {border: 1px solid #CCC;background: #FAFAFA;}
+.filtros-extra-grid {display: grid;grid-template-columns: repeat(2, minmax(0, 1fr));gap: 12px;margin-top: 12px;}
+.filtros-extra-grid input,
+.filtros-extra-grid select {width: 100%;}
+.badge-eliminar {background: #FFFFFF;color: #DC2626;border: 1px solid #DC2626;cursor: pointer;transition: all 0.2s;text-decoration: none;font-size: 12px;padding: 5px 10px;}
+.badge-eliminar:hover {background: #DC2626;color: #FFFFFF;}
 
+/* acciones botones filtros*/
+.acciones-filtros {display: flex;align-items: center;gap: 12px;margin-top: 16px;flex-wrap: wrap;}
+.acciones-filtros .badge-limpiar {height: 44px;padding: 0 18px;display: inline-flex;align-items: center;justify-content: center;}
+.filtros-extra-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+}
 
 @media (max-width: 980px) {
     .admin-grid,
@@ -451,6 +487,9 @@ body {
 .asist-boton-asiste:has(input:checked)  { background: #0F6E56; border-color: #0F6E56; color: #FFFFFF; }
 .asist-boton-avisado:has(input:checked) { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
 .asist-boton-ausente:has(input:checked) { background: #1A1A1A; border-color: #1A1A1A; color: #FFFFFF; }
+
+
+
 
 @media (max-width: 720px) {
     .asist-resumen { grid-template-columns: repeat(2, 1fr); }
