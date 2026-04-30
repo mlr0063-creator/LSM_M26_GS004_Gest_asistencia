@@ -685,6 +685,24 @@ public function agregarAlumnoGrupo()
         die('Datos no válidos');
     }
 
+    // Comprobar si ya existe
+$check = $conexion->prepare("
+    SELECT id FROM alumno_grupo
+    WHERE alumno_id = ?
+    AND grupo_id = ?
+    LIMIT 1
+");
+
+$check->bind_param("ii", $idAlumno, $idGrupo);
+$check->execute();
+$result = $check->get_result();
+
+if ($result->num_rows > 0) {
+    // Ya existe → no insertar
+    header('Location: ' . BASE_URL . '/admin/grupos/alumnos?id=' . $idGrupo);
+    exit;
+}
+
     $stmt = $conexion->prepare("
         INSERT INTO alumno_grupo (alumno_id, grupo_id, activo)
         VALUES (?, ?, 1)

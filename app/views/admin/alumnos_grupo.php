@@ -51,14 +51,25 @@
         <input type="hidden" name="grupo_id" value="<?= htmlspecialchars($grupo['id']) ?>">
 
         <select name="alumno_id" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
-            <?php foreach ($alumnosDisponibles as $alumnoDisponible): ?>
-                <option value="<?= $alumnoDisponible['id'] ?>">
-                    <?= htmlspecialchars($alumnoDisponible['nombre'] . ' ' . $alumnoDisponible['apellidos']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
 
-        <button type="submit" class="badge badge-accion">Añadir</button>
+    <?php if (empty($alumnosDisponibles)): ?>
+        <option value="">No hay alumnos disponibles</option>
+    <?php else: ?>
+        <?php foreach ($alumnosDisponibles as $alumnoDisponible): ?>
+            <option value="<?= $alumnoDisponible['id'] ?>">
+                <?= htmlspecialchars($alumnoDisponible['nombre'] . ' ' . $alumnoDisponible['apellidos']) ?>
+            </option>
+        <?php endforeach; ?>
+    <?php endif; ?>
+
+    </select>
+
+        <button type="submit" 
+        class="badge badge-accion"
+        <?= empty($alumnosDisponibles) ? 'disabled' : '' ?>
+    >
+        Añadir
+        </button>
     </form>
 
     <table style="width:100%; border-collapse:collapse;">
