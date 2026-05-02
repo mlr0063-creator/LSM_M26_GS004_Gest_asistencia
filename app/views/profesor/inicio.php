@@ -73,6 +73,20 @@ require __DIR__ . '/_header.php';
 
             </section>
 
+            <?php
+            // Iconos por tipo de grupo (mismos que en asistencia.php)
+            $iconosGrupo = [
+                'teatro'    => '🎭',
+                'baile'     => '💃',
+                'canto'     => '🎤',
+                'musical'   => '🎬',
+                'intensivo' => '⚡',
+            ];
+            $diasSemana = ['DOM', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'];
+            $hoy        = new DateTime('today');
+            $manana     = (new DateTime('today'))->modify('+1 day');
+            ?>
+
             <section class="profesor-seccion">
                 <div class="titulo-seccion">
                     <i class="fas fa-calendar-alt icono-titulo"></i>
@@ -80,32 +94,68 @@ require __DIR__ . '/_header.php';
                 </div>
 
                 <?php if (empty($proximasClases)): ?>
-                    <p class="vacio">
+                    <div class="agenda-vacio">
                         <i class="fas fa-calendar-times icono-vacio"></i>
-                        No hay clases programadas por ahora.
-                    </p>
+                        <p>No hay clases programadas por ahora.</p>
+                        <p class="agenda-vacio-sub">Cuando se asignen clases a tus grupos aparecerán aquí.</p>
+                    </div>
                 <?php else: ?>
-                    <div class="lista-clases">
+                    <div class="agenda-lista">
                         <?php foreach ($proximasClases as $clase): ?>
-                            <article class="fila-clase">
-                                <div class="caja-fecha">
-                                    <i class="fas fa-calendar-day icono-fecha"></i>
-                                    <div class="dia-numero"><?= date('d', strtotime($clase['fecha'])) ?></div>
-                                    <div class="mes"><?= strtoupper(date('M', strtotime($clase['fecha']))) ?></div>
+                            <?php
+                                $fechaClase = new DateTime($clase['fecha']);
+                                $diff       = (int)$hoy->diff($fechaClase)->format('%r%a');
+                                if ($diff === 0)      { $proxLabel = 'HOY';     $proxClase = 'agenda-hoy'; }
+                                elseif ($diff === 1)  { $proxLabel = 'MAÑANA';  $proxClase = 'agenda-manana'; }
+                                else                  { $proxLabel = $diasSemana[(int)$fechaClase->format('w')]; $proxClase = 'agenda-futuro'; }
+                                $tipoKey  = strtolower($clase['tipo'] ?? '');
+                                $emoji    = $iconosGrupo[$tipoKey] ?? '🎓';
+                                $confirm  = (int)($clase['confirmados'] ?? 0);
+                                $avisos   = (int)($clase['avisados']   ?? 0);
+                                $total    = (int)($clase['total_alumnos'] ?? 0);
+                            ?>
+                            <a class="agenda-card <?= $proxClase ?>" href="<?= BASE_URL ?>/profesor/asistencia?clase_id=<?= (int)$clase['id'] ?>">
+                                <div class="agenda-emoji"><?= $emoji ?></div>
+
+                                <div class="agenda-fecha">
+                                    <span class="agenda-prox-badge"><?= $proxLabel ?></span>
+                                    <span class="agenda-dia"><?= $fechaClase->format('d') ?></span>
+                                    <span class="agenda-mes"><?= strtoupper($fechaClase->format('M')) ?></span>
                                 </div>
 
-                                <div class="info-clase">
-                                    <div class="nombre-clase">
-                                        <i class="fas fa-chalkboard icono-clase"></i>
-                                        <?= htmlspecialchars($clase['nombre']) ?>
-                                    </div>
-
-                                    <div class="detalles-clase">
-                                        <i class="fas fa-info-circle icono-detalle"></i>
-                                        <?= htmlspecialchars(ucfirst($clase['tipo'])) ?> &middot; <?= htmlspecialchars(substr($clase['hora_inicio'], 0, 5)) ?> &middot; <?= htmlspecialchars($clase['sala'] ?? 'Sin sala') ?>
+                                <div class="agenda-info">
+                                    <div class="agenda-nombre"><?= htmlspecialchars($clase['nombre']) ?></div>
+                                    <div class="agenda-meta">
+                                        <span class="agenda-meta-item"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($clase['sala'] ?? 'Sin sala') ?></span>
+                                        <span class="agenda-meta-item"><i class="fas fa-tag"></i> <?= htmlspecialchars(ucfirst($clase['tipo'])) ?></span>
                                     </div>
                                 </div>
-                            </article>
+
+                                <div class="agenda-hora">
+                                    <i class="far fa-clock"></i>
+                                    <?= htmlspecialchars(substr($clase['hora_inicio'], 0, 5)) ?>
+                                </div>
+
+                                <div class="agenda-contadores">
+                                    <?php if ($total > 0): ?>
+                                        <span class="agenda-cont agenda-cont-ok" title="Confirmados">
+                                            <i class="fas fa-check"></i> <?= $confirm ?>
+                                        </span>
+                                        <?php if ($avisos > 0): ?>
+                                            <span class="agenda-cont agenda-cont-aviso" title="Avisados">
+                                                <i class="fas fa-times"></i> <?= $avisos ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <span class="agenda-cont-total" title="Total alumnos">/ <?= $total ?></span>
+                                    <?php else: ?>
+                                        <span class="agenda-cont agenda-cont-sin">Sin alumnos</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="agenda-flecha">
+                                    <i class="fas fa-chevron-right"></i>
+                                </div>
+                            </a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>

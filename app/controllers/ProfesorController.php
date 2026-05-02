@@ -192,7 +192,10 @@ class ProfesorController {
                  WHERE ag.activo = TRUE"
             )->fetch_assoc()['total'];
             $proximasClases = $conexion->query(
-                "SELECT c.fecha, c.hora_inicio, g.nombre, g.tipo, s.nombre AS sala
+                "SELECT c.id, c.fecha, c.hora_inicio, g.nombre, g.tipo, s.nombre AS sala,
+                        (SELECT COUNT(*) FROM alumno_grupo ag WHERE ag.grupo_id = g.id AND ag.activo = TRUE) AS total_alumnos,
+                        (SELECT COUNT(*) FROM asistencia a WHERE a.clase_id = c.id AND a.estado = 'asiste') AS confirmados,
+                        (SELECT COUNT(*) FROM asistencia a WHERE a.clase_id = c.id AND a.estado = 'avisado') AS avisados
                  FROM clase c
                  INNER JOIN grupo g ON g.id = c.grupo_id
                  LEFT JOIN sala s ON s.id = c.sala_id
@@ -217,7 +220,10 @@ class ProfesorController {
             $alumnosActivos = (int)$stmt->get_result()->fetch_assoc()['total'];
 
             $stmt = $conexion->prepare(
-                "SELECT c.fecha, c.hora_inicio, g.nombre, g.tipo, s.nombre AS sala
+                "SELECT c.id, c.fecha, c.hora_inicio, g.nombre, g.tipo, s.nombre AS sala,
+                        (SELECT COUNT(*) FROM alumno_grupo ag WHERE ag.grupo_id = g.id AND ag.activo = TRUE) AS total_alumnos,
+                        (SELECT COUNT(*) FROM asistencia a WHERE a.clase_id = c.id AND a.estado = 'asiste') AS confirmados,
+                        (SELECT COUNT(*) FROM asistencia a WHERE a.clase_id = c.id AND a.estado = 'avisado') AS avisados
                  FROM clase c
                  INNER JOIN grupo g ON g.id = c.grupo_id
                  LEFT JOIN sala s ON s.id = c.sala_id

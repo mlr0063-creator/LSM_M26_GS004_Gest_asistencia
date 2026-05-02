@@ -792,3 +792,250 @@ i.icono-card {
     background: #DC2626;
 }
 
+/* =============================================================================
+   AGENDA INMEDIATA - Tarjetas enriquecidas (panel inicio profesor)
+   ============================================================================= */
+.agenda-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.agenda-card {
+    display: grid;
+    grid-template-columns: 48px 80px 1fr auto auto 20px;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: #FFFFFF;
+    border: 1px solid #E8E8E8;
+    border-left: 4px solid #E8E8E8;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    cursor: pointer;
+}
+
+.agenda-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    border-color: #D0D0D0;
+    background: #FCFCFC;
+}
+
+.agenda-card:hover .agenda-flecha { transform: translateX(4px); color: #DC2626; }
+.agenda-card:hover .agenda-nombre { color: #DC2626; }
+
+.agenda-card:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Tarjeta destacada para clases de HOY */
+.agenda-hoy {
+    background: #FFFBF5;
+    border-color: #FCD34D;
+    border-left-color: #DC2626;
+}
+
+.agenda-hoy:hover {
+    background: #FFF7E8;
+    border-color: #F59E0B;
+}
+
+.agenda-manana {
+    border-left-color: #F59E0B;
+}
+
+.agenda-futuro {
+    border-left-color: #6B7280;
+}
+
+/* Emoji del tipo de grupo */
+.agenda-emoji {
+    font-size: 28px;
+    text-align: center;
+    line-height: 1;
+}
+
+/* Caja de fecha */
+.agenda-fecha {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid #E8E8E8;
+    padding-right: 14px;
+}
+
+.agenda-prox-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #E5E7EB;
+    color: #374151;
+    margin-bottom: 4px;
+}
+
+.agenda-hoy .agenda-prox-badge {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+
+.agenda-manana .agenda-prox-badge {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.agenda-dia {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1;
+}
+
+.agenda-mes {
+    font-size: 11px;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+/* Información (nombre + meta) */
+.agenda-info {
+    min-width: 0;
+}
+
+.agenda-nombre {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+    transition: color 0.18s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agenda-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #6B7280;
+}
+
+.agenda-meta-item i {
+    margin-right: 4px;
+    opacity: 0.7;
+}
+
+/* Hora protagonista */
+.agenda-hora {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+}
+
+.agenda-hora i {
+    margin-right: 4px;
+    opacity: 0.6;
+}
+
+.agenda-hoy .agenda-hora {
+    color: #DC2626;
+}
+
+/* Contadores */
+.agenda-contadores {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.agenda-cont {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+
+.agenda-cont-ok {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.agenda-cont-aviso {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.agenda-cont-sin {
+    background: #F3F4F6;
+    color: #6B7280;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.agenda-cont-total {
+    color: #9CA3AF;
+    font-weight: 500;
+}
+
+/* Flecha de "ir a" */
+.agenda-flecha {
+    color: #9CA3AF;
+    font-size: 14px;
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+/* Empty state mejorado */
+.agenda-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 30px 20px;
+    color: #6B7280;
+    text-align: center;
+}
+
+.agenda-vacio .icono-vacio {
+    font-size: 36px;
+    color: #D1D5DB;
+}
+
+.agenda-vacio p { margin: 0; }
+
+.agenda-vacio-sub {
+    font-size: 13px;
+    color: #9CA3AF;
+}
+
+/* Responsive: en pantallas estrechas, colapsa columnas */
+@media (max-width: 768px) {
+    .agenda-card {
+        grid-template-columns: 40px 1fr auto;
+        grid-template-areas:
+            "emoji info hora"
+            "fecha meta contadores";
+        gap: 10px;
+        padding: 12px;
+    }
+    .agenda-emoji   { grid-area: emoji; font-size: 24px; }
+    .agenda-info    { grid-area: info; }
+    .agenda-hora    { grid-area: hora; font-size: 16px; }
+    .agenda-fecha   { grid-area: fecha; flex-direction: row; gap: 6px; border-right: none; padding-right: 0; }
+    .agenda-contadores { grid-area: contadores; }
+    .agenda-flecha  { display: none; }
+    .agenda-meta    { display: none; }
+}
