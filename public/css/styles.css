@@ -105,6 +105,23 @@ body {
 .profesor-card { background: #FFFFFF; border: 1px solid #E8E8E8; padding: 22px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.04); min-height: 150px; transition: transform 0.2s, border-color 0.2s; }
 .profesor-card:hover { transform: translateY(-2px); border-color: #DC2626; }
 .profesor-card p { color: #666; font-size: 14px; line-height: 1.6; }
+
+/* Iconos de las tarjetas del panel de inicio del profesor */
+.profesor-card .icono-card,
+.profesor-card-link .icono-card,
+i.icono-card {
+    color: #DC2626 !important;
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: inline-block;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+.profesor-card-link:hover .icono-card,
+.profesor-card:hover .icono-card,
+.profesor-card-link:hover i.icono-card {
+    color: #B91C1C !important;
+    transform: scale(1.15);
+}
 .profesor-seccion { background: #FFFFFF; border: 1px solid #E8E8E8; padding: 22px; margin-bottom: 24px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.04); }
 .profesor-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .profesor-form-grid-amplio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -499,5 +516,279 @@ body {
     .asist-fila-botones { justify-content: space-between; }
     .asist-boton { flex: 1; height: 52px; }
     .asist-badge-avisos { right: -10px; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Calendario del profesor: estados de clase y resumen de asistencia
+   ───────────────────────────────────────────────────────────────────────────── */
+.leyenda-chip-programada { background: #0F6E56; }
+.leyenda-chip-realizada  { background: #2563EB; }
+.leyenda-chip-cancelada  { background: #DC2626; }
+
+/* Mini eventos en celdas: colorea segun estado de la clase */
+.evento-mini-estado-programada { background: #DDF3E8; color: #0F5132; border-left: 4px solid #0F6E56; }
+.evento-mini-estado-realizada  { background: #DBEAFE; color: #1E3A8A; border-left: 4px solid #2563EB; }
+.evento-mini-estado-cancelada  { background: #FDE8E8; color: #991B1B; border-left: 4px solid #DC2626; text-decoration: line-through; }
+
+/* Banda lateral del evento en el panel de detalle */
+.calendario-evento-estado-programada .calendario-evento-banda { background: linear-gradient(180deg, #16A34A 0%, #0F6E56 100%); }
+.calendario-evento-estado-realizada  .calendario-evento-banda { background: linear-gradient(180deg, #3B82F6 0%, #1E40AF 100%); }
+.calendario-evento-estado-cancelada  .calendario-evento-banda { background: linear-gradient(180deg, #F87171 0%, #B91C1C 100%); }
+.calendario-evento-estado-realizada  .calendario-evento-tipo  { color: #1E40AF; }
+.calendario-evento-estado-cancelada  .calendario-evento-tipo  { color: #B91C1C; }
+.calendario-evento-estado-cancelada h3 { text-decoration: line-through; opacity: 0.85; }
+
+/* Aviso info (banner azul claro) */
+.aviso-info { background: #DBEAFE; color: #1E3A8A; border: 1px solid #BFDBFE; padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; }
+
+/* Pills de resumen de asistencia en el detalle del dia */
+.calendario-resumen-asistencia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.resumen-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #F3F4F6; color: #374151; border: 1px solid #E5E7EB; }
+.resumen-pill-total    { background: #F1F5F9; color: #1F2937; }
+.resumen-pill-asisten  { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+.resumen-pill-avisos   { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+.resumen-pill-ausentes { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+
+/* =========================================================================
+   Observaciones del profesor (alumnos / grupos)
+   ========================================================================= */
+.celda-observaciones {
+    min-width: 260px;
+    max-width: 380px;
+    vertical-align: top;
+    padding: 8px;
+}
+
+/* Texto cuando no hay observaciones todavia */
+.obs-vacio {
+    margin: 0 0 8px 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-style: italic;
+    color: #9CA3AF;
+    background: #F9FAFB;
+    border: 1px dashed #E5E7EB;
+    border-radius: 6px;
+    text-align: center;
+}
+
+/* Lista de observaciones visibles directamente (sin desplegable) */
+.obs-lista {
+    list-style: none;
+    margin: 0 0 8px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.obs-lista-visible {
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Tarjeta individual de cada observacion */
+.obs-item {
+    background: #FFFBF5;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #DC2626;
+    border-radius: 8px;
+    padding: 8px 10px;
+    position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.obs-meta {
+    font-size: 11px;
+    color: #6B7280;
+    margin-bottom: 4px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.obs-texto {
+    font-size: 13px;
+    color: #1F2937;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+    padding-right: 30px;
+}
+
+.obs-eliminar {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    margin: 0;
+}
+
+.obs-eliminar button {
+    padding: 2px 6px;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Boton "+ Anadir observacion" + formulario plegable */
+.obs-anadir {
+    margin-top: 4px;
+}
+
+.obs-anadir summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.obs-anadir summary::-webkit-details-marker { display: none; }
+
+.obs-boton-anadir {
+    display: inline-block;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.obs-boton-anadir:hover {
+    background: #B91C1C;
+    transform: translateY(-1px);
+}
+
+.obs-anadir[open] .obs-boton-anadir {
+    background: #6B7280;
+}
+
+.obs-anadir[open] .obs-boton-anadir::before { content: "− "; }
+
+/* Formulario para nueva observacion */
+.form-observaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+}
+
+.form-observaciones textarea {
+    width: 100%;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 50px;
+    box-sizing: border-box;
+}
+
+.form-observaciones textarea:focus {
+    outline: none;
+    border-color: #DC2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+
+.form-observaciones button {
+    align-self: flex-end;
+    cursor: pointer;
+}
+
+/* ============================================================
+   Aforo: ocupacion vs capacidad de la sala (vista grupos)
+   ============================================================ */
+.celda-aforo {
+    min-width: 130px;
+    vertical-align: middle;
+}
+
+.aforo-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+}
+
+.aforo-num {
+    font-size: 14px;
+    color: #1F2937;
+    text-align: center;
+    line-height: 1;
+}
+
+.aforo-num strong {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.aforo-sep {
+    color: #9CA3AF;
+    margin: 0 2px;
+}
+
+.aforo-max {
+    color: #6B7280;
+    font-weight: 600;
+}
+
+.aforo-barra {
+    width: 100%;
+    height: 8px;
+    background: #E5E7EB;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+}
+
+.aforo-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease, background 0.3s ease;
+}
+
+.aforo-verde .aforo-fill {
+    background: linear-gradient(90deg, #10B981, #059669);
+}
+
+.aforo-amber .aforo-fill {
+    background: linear-gradient(90deg, #F59E0B, #D97706);
+}
+
+.aforo-rojo .aforo-fill {
+    background: linear-gradient(90deg, #EF4444, #DC2626);
+    width: 100% !important;
+}
+
+.aforo-sin-aforo .aforo-fill {
+    background: repeating-linear-gradient(45deg, #D1D5DB, #D1D5DB 4px, #E5E7EB 4px, #E5E7EB 8px);
+    width: 100% !important;
+}
+
+.aforo-sin-aforo .aforo-num {
+    color: #9CA3AF;
+}
+
+.aforo-aviso {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.aforo-amber .aforo-aviso {
+    color: #92400E;
+    background: #FEF3C7;
+}
+
+.aforo-rojo .aforo-aviso {
+    color: #FFFFFF;
+    background: #DC2626;
 }
 

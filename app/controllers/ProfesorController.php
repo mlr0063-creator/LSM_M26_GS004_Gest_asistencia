@@ -24,6 +24,45 @@ class ProfesorController {
         return (string)($_SESSION['usuario_id'] ?? '');
     }
 
+    /**
+     * Carga las observaciones del profesor para una lista de alumnos o grupos.
+     * Devuelve un array indexado por destino_id con las observaciones (mas recientes primero).
+     */
+    private function cargarObservaciones(string $tipoDestino, array $ids): array {
+        global $conexion;
+        if (empty($ids) || !in_array($tipoDestino, ['alumno', 'grupo'], true)) {
+            return [];
+        }
+        $ids = array_map('intval', $ids);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        // Cada profesor solo ve sus propias observaciones. El admin las ve todas.
+        $filtroProfesor = '';
+        $tipos = 's' . str_repeat('i', count($ids));
+        $params = array_merge([$tipoDestino], $ids);
+        if (!$this->esAdmin()) {
+            $filtroProfesor = ' AND o.profesor_id = ?';
+            $tipos .= 's';
+            $params[] = $this->profesorId();
+        }
+
+        $sql = "SELECT o.id, o.destino_id, o.texto, o.fecha_creacion, o.profesor_id,
+                       COALESCE(CONCAT(p.nombre, ' ', p.apellidos), o.profesor_id) AS autor
+                FROM observacion_profesor o
+                LEFT JOIN profesor p ON p.usuario_id = o.profesor_id
+                WHERE o.tipo_destino = ? AND o.destino_id IN ($placeholders)$filtroProfesor
+                ORDER BY o.fecha_creacion DESC, o.id DESC";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bind_param($tipos, ...$params);
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $resultado = [];
+        foreach ($rows as $r) {
+            $resultado[(int)$r['destino_id']][] = $r;
+        }
+        return $resultado;
+    }
+
     private function redirect(string $ruta, string $mensaje = ''): void {
         $destino = BASE_URL . $ruta;
         if ($mensaje !== '') {
@@ -47,6 +86,9 @@ class ProfesorController {
             'clase_actualizada' => ['tipo' => 'exito', 'texto' => 'Clase actualizada correctamente.'],
             'clase_eliminada' => ['tipo' => 'exito', 'texto' => 'Clase eliminada correctamente.'],
             'asistencia_guardada' => ['tipo' => 'exito', 'texto' => 'Asistencia guardada correctamente.'],
+            'observacion_guardada' => ['tipo' => 'exito', 'texto' => 'Observacion guardada correctamente.'],
+            'observacion_eliminada' => ['tipo' => 'exito', 'texto' => 'Observacion eliminada correctamente.'],
+            'sin_permiso' => ['tipo' => 'warning', 'texto' => 'No tienes permiso para realizar esta accion sobre este registro.'],
             'error_relacion' => ['tipo' => 'warning', 'texto' => 'No se pudo completar la acción porque el registro tiene datos relacionados.'],
             'error_datos' => ['tipo' => 'warning', 'texto' => 'Revisa los datos del formulario y vuelve a intentarlo.'],
         ];
@@ -190,7 +232,7 @@ class ProfesorController {
 
         $vista = 'inicio';
         $mensaje = $this->mensaje($_GET['mensaje'] ?? '');
-        require ROOT . '/app/views/profesor/index.php';
+        require ROOT . '/app/views/profesor/inicio.php';
     }
 
     public function alumnos(): void {
@@ -205,6 +247,66 @@ class ProfesorController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $accion = $_POST['accion'] ?? '';
+
+            // Profesor y admin pueden anadir observaciones sobre los alumnos.
+            if ($accion === 'observaciones') {
+                $alumnoId = (int)($_POST['destino_id'] ?? 0);
+                $texto = trim($_POST['texto'] ?? '');
+                if ($alumnoId <= 0 || $texto === '') {
+                    $this->redirect('/profesor/alumnos', 'error_datos');
+                }
+                if (!$this->esAdmin()) {
+                    // El alumno debe ser visible para este profesor:
+                    // o no tiene grupo, o esta en un grupo asignado al profesor.
+                    $stmt = $conexion->prepare(
+                        "SELECT a.id FROM alumno a
+                         LEFT JOIN alumno_grupo ag ON ag.alumno_id = a.id AND ag.activo = TRUE
+                         LEFT JOIN grupo g ON g.id = ag.grupo_id
+                         WHERE a.id = ? AND (ag.grupo_id IS NULL OR g.profesor_id = ?)
+                         LIMIT 1"
+                    );
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $alumnoId, $profesorId);
+                    $stmt->execute();
+                    if (!$stmt->get_result()->fetch_assoc()) {
+                        $this->redirect('/profesor/alumnos', 'sin_permiso');
+                    }
+                }
+                $stmt = $conexion->prepare(
+                    "INSERT INTO observacion_profesor (profesor_id, tipo_destino, destino_id, texto)
+                     VALUES (?, 'alumno', ?, ?)"
+                );
+                $profesorId = $this->profesorId();
+                $stmt->bind_param('sis', $profesorId, $alumnoId, $texto);
+                $stmt->execute();
+                $this->redirect('/profesor/alumnos', 'observacion_guardada');
+            }
+
+            if ($accion === 'eliminar_observacion') {
+                $obsId = (int)($_POST['observacion_id'] ?? 0);
+                if ($obsId <= 0) {
+                    $this->redirect('/profesor/alumnos', 'error_datos');
+                }
+                if ($this->esAdmin()) {
+                    $stmt = $conexion->prepare("DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'alumno'");
+                    $stmt->bind_param('i', $obsId);
+                } else {
+                    // Profesor solo puede borrar SUS propias observaciones
+                    $stmt = $conexion->prepare(
+                        "DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'alumno' AND profesor_id = ?"
+                    );
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $obsId, $profesorId);
+                }
+                $stmt->execute();
+                $this->redirect('/profesor/alumnos', 'observacion_eliminada');
+            }
+
+            // Crear / editar / eliminar / repetir de grupo son acciones reservadas al admin.
+            // El profesor solo tiene acceso de lectura a esta vista.
+            if (!$this->esAdmin()) {
+                $this->redirect('/profesor/alumnos', 'sin_permiso');
+            }
 
             if ($accion === 'repetir') {
                 $id = (int)($_POST['id'] ?? 0);
@@ -321,8 +423,10 @@ class ProfesorController {
             $alumnos = $resultado ? $resultado->fetch_all(MYSQLI_ASSOC) : [];
         }
 
+        $observacionesPorAlumno = $this->cargarObservaciones('alumno', array_column($alumnos, 'id'));
+
         $vista = 'alumnos';
-        require ROOT . '/app/views/profesor/index.php';
+        require ROOT . '/app/views/profesor/alumnos.php';
     }
 
     public function grupos(): void {
@@ -331,6 +435,58 @@ class ProfesorController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $accion = $_POST['accion'] ?? '';
+
+            // Profesor y admin pueden anadir observaciones sobre los grupos.
+            if ($accion === 'observaciones') {
+                $grupoId = (int)($_POST['destino_id'] ?? 0);
+                $texto = trim($_POST['texto'] ?? '');
+                if ($grupoId <= 0 || $texto === '') {
+                    $this->redirect('/profesor/grupos', 'error_datos');
+                }
+                if (!$this->esAdmin()) {
+                    // Verificar que el grupo pertenezca al profesor
+                    $stmt = $conexion->prepare("SELECT id FROM grupo WHERE id = ? AND profesor_id = ? LIMIT 1");
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $grupoId, $profesorId);
+                    $stmt->execute();
+                    if (!$stmt->get_result()->fetch_assoc()) {
+                        $this->redirect('/profesor/grupos', 'sin_permiso');
+                    }
+                }
+                $stmt = $conexion->prepare(
+                    "INSERT INTO observacion_profesor (profesor_id, tipo_destino, destino_id, texto)
+                     VALUES (?, 'grupo', ?, ?)"
+                );
+                $profesorId = $this->profesorId();
+                $stmt->bind_param('sis', $profesorId, $grupoId, $texto);
+                $stmt->execute();
+                $this->redirect('/profesor/grupos', 'observacion_guardada');
+            }
+
+            if ($accion === 'eliminar_observacion') {
+                $obsId = (int)($_POST['observacion_id'] ?? 0);
+                if ($obsId <= 0) {
+                    $this->redirect('/profesor/grupos', 'error_datos');
+                }
+                if ($this->esAdmin()) {
+                    $stmt = $conexion->prepare("DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'grupo'");
+                    $stmt->bind_param('i', $obsId);
+                } else {
+                    $stmt = $conexion->prepare(
+                        "DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'grupo' AND profesor_id = ?"
+                    );
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $obsId, $profesorId);
+                }
+                $stmt->execute();
+                $this->redirect('/profesor/grupos', 'observacion_eliminada');
+            }
+
+            // Crear / editar / eliminar son acciones reservadas al admin.
+            // El profesor solo tiene acceso de lectura a esta vista.
+            if (!$this->esAdmin()) {
+                $this->redirect('/profesor/grupos', 'sin_permiso');
+            }
 
             $nombre = trim($_POST['nombre'] ?? '');
             $salaId = (int)($_POST['sala_id'] ?? 0);
@@ -443,6 +599,7 @@ class ProfesorController {
         $mensaje = $this->mensaje($_GET['mensaje'] ?? '');
 
         $sql = "SELECT g.*, s.nombre AS sala_nombre, s.espacio_nombre,
+                       s.aforo_maximo AS sala_aforo, s.tipo AS sala_tipo,
                        CONCAT(p.nombre, ' ', p.apellidos) AS profesor_nombre,
                        COUNT(CASE WHEN ag.activo = TRUE THEN 1 END) AS total_alumnos
                 FROM grupo g
@@ -463,8 +620,10 @@ class ProfesorController {
             $grupos = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         }
 
+        $observacionesPorGrupo = $this->cargarObservaciones('grupo', array_column($grupos, 'id'));
+
         $vista = 'grupos';
-        require ROOT . '/app/views/profesor/index.php';
+        require ROOT . '/app/views/profesor/grupos.php';
     }
 
     public function clases(): void {
@@ -597,7 +756,7 @@ class ProfesorController {
         }
 
         $vista = 'clases';
-        require ROOT . '/app/views/profesor/index.php';
+        require ROOT . '/app/views/profesor/clases.php';
     }
 
     public function asistencia(): void {
@@ -749,7 +908,105 @@ class ProfesorController {
         }
 
         $vista = 'asistencia';
-        require ROOT . '/app/views/profesor/index.php';
+        require ROOT . '/app/views/profesor/asistencia.php';
+    }
+
+    public function calendario(): void {
+        $this->requireProfesorAuth();
+        global $conexion;
+
+        // Mes a mostrar (YYYY-MM); por defecto, el actual
+        $monthInput = $_GET['month'] ?? date('Y-m');
+        $monthDate = DateTime::createFromFormat('Y-m-d', $monthInput . '-01');
+        if (!$monthDate || $monthDate->format('Y-m') !== $monthInput) {
+            $monthDate = new DateTime('first day of this month');
+        }
+
+        $monthStart = clone $monthDate;
+        $monthEnd   = (clone $monthDate)->modify('last day of this month');
+        $monthStartSql = $monthStart->format('Y-m-d');
+        $monthEndSql   = $monthEnd->format('Y-m-d');
+
+        // Todas las clases del mes (programadas, realizadas y canceladas) con resumen de asistencia
+        $sql = "SELECT c.id, c.fecha, c.hora_inicio, c.hora_fin, c.estado, c.cupo_maximo,
+                       g.id AS grupo_id, g.nombre AS grupo_nombre, g.tipo AS grupo_tipo,
+                       s.nombre AS sala_nombre,
+                       (SELECT COUNT(*) FROM alumno_grupo ag
+                        WHERE ag.grupo_id = g.id AND ag.activo = TRUE) AS total_alumnos,
+                       (SELECT COUNT(*) FROM asistencia a
+                        WHERE a.clase_id = c.id AND a.estado = 'asiste') AS total_confirmados,
+                       (SELECT COUNT(*) FROM asistencia a
+                        WHERE a.clase_id = c.id AND a.estado = 'avisado') AS total_avisos,
+                       (SELECT COUNT(*) FROM asistencia a
+                        WHERE a.clase_id = c.id AND a.estado = 'ausente') AS total_ausentes
+                FROM clase c
+                INNER JOIN grupo g ON g.id = c.grupo_id
+                LEFT JOIN sala s ON s.id = c.sala_id
+                WHERE c.fecha BETWEEN ? AND ?";
+
+        if ($this->esAdmin()) {
+            $sql .= " ORDER BY c.fecha, c.hora_inicio";
+            $stmt = $conexion->prepare($sql);
+            $stmt->bind_param('ss', $monthStartSql, $monthEndSql);
+        } else {
+            $sql .= " AND g.profesor_id = ? ORDER BY c.fecha, c.hora_inicio";
+            $stmt = $conexion->prepare($sql);
+            $profesorId = $this->profesorId();
+            $stmt->bind_param('sss', $monthStartSql, $monthEndSql, $profesorId);
+        }
+        $stmt->execute();
+        $calendarClasses = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        // Agrupar eventos por fecha
+        $eventsByDate = [];
+        foreach ($calendarClasses as $classItem) {
+            $eventsByDate[$classItem['fecha']][] = $classItem;
+        }
+
+        // Rango visible del calendario (semanas completas Lun-Dom)
+        $calendarStart = clone $monthStart;
+        $calendarStart->modify('-' . ((int)$calendarStart->format('N') - 1) . ' days');
+        $calendarEnd = clone $monthEnd;
+        $calendarEnd->modify('+' . (7 - (int)$calendarEnd->format('N')) . ' days');
+
+        // Fecha seleccionada (validar formato y rango)
+        $selectedDate = $_GET['fecha'] ?? '';
+        $isValidSelectedDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $selectedDate) === 1;
+        if ($isValidSelectedDate) {
+            $selectedDateObj = DateTime::createFromFormat('Y-m-d', $selectedDate);
+            $isValidSelectedDate = $selectedDateObj && $selectedDateObj->format('Y-m-d') === $selectedDate;
+        }
+        if (!$isValidSelectedDate || $selectedDate < $calendarStart->format('Y-m-d') || $selectedDate > $calendarEnd->format('Y-m-d')) {
+            $selectedDate = array_key_first($eventsByDate) ?: $monthStart->format('Y-m-d');
+        }
+        $selectedEvents = $eventsByDate[$selectedDate] ?? [];
+
+        // Construccion de las semanas
+        $calendarWeeks = [];
+        $cursor = clone $calendarStart;
+        while ($cursor <= $calendarEnd) {
+            $week = [];
+            for ($i = 0; $i < 7; $i++) {
+                $dateKey = $cursor->format('Y-m-d');
+                $week[] = [
+                    'date' => $dateKey,
+                    'day' => (int)$cursor->format('j'),
+                    'is_current_month' => $cursor->format('Y-m') === $monthStart->format('Y-m'),
+                    'has_events' => isset($eventsByDate[$dateKey]),
+                    'is_selected' => $dateKey === $selectedDate,
+                    'is_today' => $dateKey === date('Y-m-d'),
+                ];
+                $cursor->modify('+1 day');
+            }
+            $calendarWeeks[] = $week;
+        }
+
+        $previousMonth = (clone $monthStart)->modify('-1 month')->format('Y-m');
+        $nextMonth     = (clone $monthStart)->modify('+1 month')->format('Y-m');
+        $mensaje = $this->mensaje($_GET['mensaje'] ?? '');
+
+        $vista = 'calendario';
+        require ROOT . '/app/views/profesor/calendario.php';
     }
 
     private function exportarAlumnosCsv(): void {

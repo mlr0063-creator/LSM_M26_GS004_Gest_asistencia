@@ -190,6 +190,12 @@ if ($uri === '/profesor/asistencia') {
     exit;
 }
 
+if ($uri === '/profesor/calendario') {
+    require_once ROOT . '/app/controllers/ProfesorController.php';
+    (new ProfesorController())->calendario();
+    exit;
+}
+
 // ─── Alumno ──────────────────────────────────────────────────────────────────
 
 if ($uri === '/alumno') {
