@@ -194,6 +194,17 @@ $tablas = [
         FOREIGN KEY (alumno_id) REFERENCES alumno(id),
         FOREIGN KEY (evento_id) REFERENCES evento_grupal(id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'observacion_profesor' => "CREATE TABLE IF NOT EXISTS `observacion_profesor` (
+        `id`             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        `profesor_id`    VARCHAR(20)  NOT NULL,
+        `tipo_destino`   ENUM('alumno','grupo','clase') NOT NULL,
+        `destino_id`     INT UNSIGNED NOT NULL,
+        `texto`          TEXT         NOT NULL,
+        `fecha_creacion` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_destino  (tipo_destino, destino_id),
+        KEY idx_profesor (profesor_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ];
 
 foreach ($tablas as $nombre => $sql) {

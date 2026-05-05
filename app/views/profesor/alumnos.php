@@ -7,6 +7,20 @@
 $vista = 'alumnos';
 require __DIR__ . '/_header.php';
 $esAdminVista = (($_SESSION['usuario_rol'] ?? '') === 'admin');
+
+// -- Agrupar alumnos por nombre de grupo (Sin grupo al final) --
+$alumnosPorGrupo = [];
+foreach ($alumnos as $a) {
+    $clave = !empty($a['grupo_nombre']) ? $a['grupo_nombre'] : 'Sin grupo';
+    $alumnosPorGrupo[$clave][] = $a;
+}
+ksort($alumnosPorGrupo, SORT_NATURAL | SORT_FLAG_CASE);
+if (isset($alumnosPorGrupo['Sin grupo'])) {
+    $sin = $alumnosPorGrupo['Sin grupo'];
+    unset($alumnosPorGrupo['Sin grupo']);
+    $alumnosPorGrupo['Sin grupo'] = $sin;
+}
+$totalColumnas = $esAdminVista ? 8 : 7;
 ?>
 
             <div class="etiqueta">AREA PROFESORADO</div>
@@ -33,11 +47,21 @@ $esAdminVista = (($_SESSION['usuario_rol'] ?? '') === 'admin');
                         </thead>
                         <tbody>
                             <?php if (empty($alumnos)): ?>
-                                <tr><td colspan="<?= $esAdminVista ? 8 : 7 ?>" class="vacio-tabla">No hay alumnos disponibles.</td></tr>
+                                <tr><td colspan="<?= $totalColumnas ?>" class="vacio-tabla">No hay alumnos disponibles.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($alumnos as $alumno): ?>
+                            <?php foreach ($alumnosPorGrupo as $nombreGrupo => $alumnosDelGrupo): ?>
+                                <?php $claveGrupo = 'g-' . md5($nombreGrupo); ?>
+                                <tr class="fila-grupo-separador" data-toggle-grupo="<?= htmlspecialchars($claveGrupo) ?>" tabindex="0" role="button" aria-expanded="true" title="Pulsa para plegar/desplegar">
+                                    <td colspan="<?= $totalColumnas ?>">
+                                        <span class="grupo-tabla-chevron" aria-hidden="true">&#9662;</span>
+                                        <span class="grupo-tabla-icono">&#128101;</span>
+                                        <span class="grupo-tabla-nombre"><?= htmlspecialchars($nombreGrupo) ?></span>
+                                        <span class="grupo-tabla-conteo"><?= count($alumnosDelGrupo) ?> alumno<?= count($alumnosDelGrupo) === 1 ? '' : 's' ?></span>
+                                    </td>
+                                </tr>
+                            <?php foreach ($alumnosDelGrupo as $alumno): ?>
                                 <?php $editando = $esAdminVista && $editarId === (int)$alumno['id']; ?>
-                                <tr>
+                                <tr data-grupo-clave="<?= htmlspecialchars($claveGrupo) ?>">
                                     <?php if ($editando): ?>
                                         <?php $formId = 'editar-alumno-' . (int)$alumno['id']; ?>
                                         <td><?= (int)$alumno['id'] ?><form id="<?= $formId ?>" method="post" action="<?= BASE_URL ?>/profesor/alumnos"><input type="hidden" name="accion" value="actualizar"><input type="hidden" name="id" value="<?= (int)$alumno['id'] ?>"></form></td>
@@ -127,9 +151,37 @@ $esAdminVista = (($_SESSION['usuario_rol'] ?? '') === 'admin');
                                     <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
             </section>
+
+<script>
+// Plegar / desplegar grupos en el listado de alumnos
+(function () {
+    var separadores = document.querySelectorAll('.fila-grupo-separador[data-toggle-grupo]');
+    if (!separadores.length) return;
+
+    function alternarGrupo(separador) {
+        var clave = separador.getAttribute('data-toggle-grupo');
+        var plegado = separador.classList.toggle('grupo-plegado');
+        separador.setAttribute('aria-expanded', plegado ? 'false' : 'true');
+        document.querySelectorAll('tr[data-grupo-clave="' + clave + '"]').forEach(function (fila) {
+            fila.style.display = plegado ? 'none' : '';
+        });
+    }
+
+    separadores.forEach(function (sep) {
+        sep.addEventListener('click', function () { alternarGrupo(sep); });
+        sep.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                alternarGrupo(sep);
+            }
+        });
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/_footer.php'; ?>

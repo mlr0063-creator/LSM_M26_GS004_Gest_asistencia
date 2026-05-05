@@ -30,7 +30,7 @@ class ProfesorController {
      */
     private function cargarObservaciones(string $tipoDestino, array $ids): array {
         global $conexion;
-        if (empty($ids) || !in_array($tipoDestino, ['alumno', 'grupo'], true)) {
+        if (empty($ids) || !in_array($tipoDestino, ['alumno', 'grupo', 'clase'], true)) {
             return [];
         }
         $ids = array_map('intval', $ids);
@@ -638,6 +638,59 @@ class ProfesorController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $accion = $_POST['accion'] ?? '';
+
+            // Profesor y admin pueden anadir observaciones sobre cada clase.
+            if ($accion === 'observaciones') {
+                $claseId = (int)($_POST['destino_id'] ?? 0);
+                $texto = trim($_POST['texto'] ?? '');
+                if ($claseId <= 0 || $texto === '') {
+                    $this->redirect('/profesor/clases', 'error_datos');
+                }
+                if (!$this->esAdmin()) {
+                    // Verificar que la clase pertenezca a un grupo de este profesor.
+                    $stmt = $conexion->prepare(
+                        "SELECT c.id
+                         FROM clase c
+                         INNER JOIN grupo g ON g.id = c.grupo_id
+                         WHERE c.id = ? AND g.profesor_id = ?
+                         LIMIT 1"
+                    );
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $claseId, $profesorId);
+                    $stmt->execute();
+                    if (!$stmt->get_result()->fetch_assoc()) {
+                        $this->redirect('/profesor/clases', 'sin_permiso');
+                    }
+                }
+                $stmt = $conexion->prepare(
+                    "INSERT INTO observacion_profesor (profesor_id, tipo_destino, destino_id, texto)
+                     VALUES (?, 'clase', ?, ?)"
+                );
+                $profesorId = $this->profesorId();
+                $stmt->bind_param('sis', $profesorId, $claseId, $texto);
+                $stmt->execute();
+                $this->redirect('/profesor/clases', 'observacion_guardada');
+            }
+
+            if ($accion === 'eliminar_observacion') {
+                $obsId = (int)($_POST['observacion_id'] ?? 0);
+                if ($obsId <= 0) {
+                    $this->redirect('/profesor/clases', 'error_datos');
+                }
+                if ($this->esAdmin()) {
+                    $stmt = $conexion->prepare("DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'clase'");
+                    $stmt->bind_param('i', $obsId);
+                } else {
+                    $stmt = $conexion->prepare(
+                        "DELETE FROM observacion_profesor WHERE id = ? AND tipo_destino = 'clase' AND profesor_id = ?"
+                    );
+                    $profesorId = $this->profesorId();
+                    $stmt->bind_param('is', $obsId, $profesorId);
+                }
+                $stmt->execute();
+                $this->redirect('/profesor/clases', 'observacion_eliminada');
+            }
+
             $grupoId = (int)($_POST['grupo_id'] ?? 0);
             $salaId = (int)($_POST['sala_id'] ?? 0);
             $fecha = $_POST['fecha'] ?? '';
@@ -760,6 +813,10 @@ class ProfesorController {
             $stmt->execute();
             $clases = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         }
+
+        // Cargamos las observaciones especificas de cada clase (tipo_destino='clase').
+        $idsClases = array_map(static fn($c) => (int)$c['id'], $clases);
+        $observacionesPorClase = $this->cargarObservaciones('clase', $idsClases);
 
         $vista = 'clases';
         require ROOT . '/app/views/profesor/clases.php';
@@ -983,7 +1040,15 @@ class ProfesorController {
             $isValidSelectedDate = $selectedDateObj && $selectedDateObj->format('Y-m-d') === $selectedDate;
         }
         if (!$isValidSelectedDate || $selectedDate < $calendarStart->format('Y-m-d') || $selectedDate > $calendarEnd->format('Y-m-d')) {
-            $selectedDate = array_key_first($eventsByDate) ?: $monthStart->format('Y-m-d');
+            // Si no llega ?fecha=, preferir HOY cuando esta dentro del rango visible
+            // del calendario (asi el panel de la derecha siempre muestra el dia actual
+            // al entrar a /profesor/calendario sin parametros).
+            $hoyStr = date('Y-m-d');
+            if ($hoyStr >= $calendarStart->format('Y-m-d') && $hoyStr <= $calendarEnd->format('Y-m-d')) {
+                $selectedDate = $hoyStr;
+            } else {
+                $selectedDate = array_key_first($eventsByDate) ?: $monthStart->format('Y-m-d');
+            }
         }
         $selectedEvents = $eventsByDate[$selectedDate] ?? [];
 

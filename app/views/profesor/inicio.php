@@ -12,21 +12,30 @@ require __DIR__ . '/_header.php';
             <h1>Gestion diaria del aula</h1>
 
             <section class="tarjetas tarjetas-profesor">
-                <article class="tarjeta tarjeta-roja">
-                    <div class="tarjeta-etiqueta">Grupos activos</div>
-                    <div class="tarjeta-valor-grande"><?= (int)$gruposActivos ?></div>
-                    <div class="tarjeta-sub">Sesiones activas en tu planificacion</div>
-                </article>
-                <article class="tarjeta tarjeta-negra">
-                    <div class="tarjeta-etiqueta">Alumnado vinculado</div>
-                    <div class="tarjeta-valor-grande"><?= (int)$alumnosActivos ?></div>
-                    <div class="tarjeta-sub">Personas asignadas a tus grupos</div>
-                </article>
-                <article class="tarjeta tarjeta-roja">
-                    <div class="tarjeta-etiqueta">Proximas clases</div>
-                    <div class="tarjeta-valor-grande"><?= count($proximasClases) ?></div>
-                    <div class="tarjeta-sub">Vista rapida de agenda inmediata</div>
-                </article>
+                <a class="tarjeta-enlace" href="<?= BASE_URL ?>/profesor/grupos" title="Ir a Grupos">
+                    <article class="tarjeta tarjeta-roja">
+                        <div class="tarjeta-etiqueta">Grupos activos</div>
+                        <div class="tarjeta-valor-grande"><?= (int)$gruposActivos ?></div>
+                        <div class="tarjeta-sub">Sesiones activas en tu planificacion</div>
+                        <span class="tarjeta-flecha" aria-hidden="true">&rarr;</span>
+                    </article>
+                </a>
+                <a class="tarjeta-enlace" href="<?= BASE_URL ?>/profesor/alumnos" title="Ir a Alumnos">
+                    <article class="tarjeta tarjeta-negra">
+                        <div class="tarjeta-etiqueta">Alumnado vinculado</div>
+                        <div class="tarjeta-valor-grande"><?= (int)$alumnosActivos ?></div>
+                        <div class="tarjeta-sub">Personas asignadas a tus grupos</div>
+                        <span class="tarjeta-flecha" aria-hidden="true">&rarr;</span>
+                    </article>
+                </a>
+                <a class="tarjeta-enlace" href="#agenda-inmediata" title="Ir a la agenda inmediata">
+                    <article class="tarjeta tarjeta-roja">
+                        <div class="tarjeta-etiqueta">Proximas clases</div>
+                        <div class="tarjeta-valor-grande"><?= count($proximasClases) ?></div>
+                        <div class="tarjeta-sub">Vista rapida de agenda inmediata</div>
+                        <span class="tarjeta-flecha" aria-hidden="true">&darr;</span>
+                    </article>
+                </a>
             </section>
 
             <!-- Tarjetas de inicio -->
@@ -87,10 +96,17 @@ require __DIR__ . '/_header.php';
             $manana     = (new DateTime('today'))->modify('+1 day');
             ?>
 
-            <section class="profesor-seccion">
-                <div class="titulo-seccion">
-                    <i class="fas fa-calendar-alt icono-titulo"></i>
-                    Agenda inmediata
+            <section class="profesor-seccion" id="agenda-inmediata">
+                <div class="agenda-cabecera">
+                    <div class="titulo-seccion titulo-seccion-sin-margen">
+                        <i class="fas fa-calendar-alt icono-titulo"></i>
+                        Agenda inmediata
+                    </div>
+                    <div class="agenda-leyenda" aria-label="Leyenda de colores">
+                        <span class="agenda-leyenda-item"><span class="agenda-leyenda-punto agenda-leyenda-naranja"></span> Siguiente</span>
+                        <span class="agenda-leyenda-item"><span class="agenda-leyenda-punto agenda-leyenda-azul"></span> Proxima</span>
+                        <span class="agenda-leyenda-item"><span class="agenda-leyenda-punto agenda-leyenda-verde"></span> Programada</span>
+                    </div>
                 </div>
 
                 <?php if (empty($proximasClases)): ?>
@@ -100,8 +116,9 @@ require __DIR__ . '/_header.php';
                         <p class="agenda-vacio-sub">Cuando se asignen clases a tus grupos aparecerán aquí.</p>
                     </div>
                 <?php else: ?>
+                    <?php $clasesAgenda = array_slice($proximasClases, 0, 3); ?>
                     <div class="agenda-lista">
-                        <?php foreach ($proximasClases as $clase): ?>
+                        <?php foreach ($clasesAgenda as $idx => $clase): ?>
                             <?php
                                 $fechaClase = new DateTime($clase['fecha']);
                                 $diff       = (int)$hoy->diff($fechaClase)->format('%r%a');
@@ -113,8 +130,14 @@ require __DIR__ . '/_header.php';
                                 $confirm  = (int)($clase['confirmados'] ?? 0);
                                 $avisos   = (int)($clase['avisados']   ?? 0);
                                 $total    = (int)($clase['total_alumnos'] ?? 0);
+                                // Prioridad por posicion: 0=siguiente(naranja), 1=proxima(azul), 2=programada(verde)
+                                $prioClase = ['agenda-prio-siguiente','agenda-prio-proxima','agenda-prio-programada'][$idx] ?? 'agenda-prio-programada';
+                                $esSiguiente = ($idx === 0);
                             ?>
-                            <a class="agenda-card <?= $proxClase ?>" href="<?= BASE_URL ?>/profesor/asistencia?clase_id=<?= (int)$clase['id'] ?>">
+                            <a class="agenda-card <?= $proxClase ?> <?= $prioClase ?>" href="<?= BASE_URL ?>/profesor/asistencia?clase_id=<?= (int)$clase['id'] ?>">
+                                <?php if ($esSiguiente): ?>
+                                    <span class="agenda-badge-siguiente">&#128276; CLASE PROXIMA</span>
+                                <?php endif; ?>
                                 <div class="agenda-emoji"><?= $emoji ?></div>
 
                                 <div class="agenda-fecha">

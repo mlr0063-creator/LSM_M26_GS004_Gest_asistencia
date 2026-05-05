@@ -5,12 +5,17 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+html { scroll-behavior: smooth; }
+
 body {
     font-family: Georgia, 'Times New Roman', serif;
     background: #F5F5F5;
     color: #1A1A1A;
     min-height: 100vh;
 }
+
+/* Margen de respiro al saltar a un ancla (evita que la cabecera tape el titulo) */
+[id="agenda-inmediata"] { scroll-margin-top: 20px; }
 
 /* ─── PÁGINA DE LOGIN ──────────────────────────────────────────────────────── */
 .pagina-login { display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -51,9 +56,15 @@ body {
 
 /* Tarjetas resumen */
 .tarjetas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 32px; }
-.tarjeta { background: #FAFAFA; padding: 16px 18px; border-left: 3px solid; }
+.tarjeta { background: #FAFAFA; padding: 16px 18px; border-left: 3px solid; position: relative; }
 .tarjeta-roja { border-color: #DC2626; }
 .tarjeta-negra { border-color: #1A1A1A; }
+
+/* Tarjetas-resumen como atajos clicables */
+.tarjeta-enlace { display: block; text-decoration: none; color: inherit; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.tarjeta-enlace:hover .tarjeta { background: #F2F2F2; box-shadow: 0 4px 14px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.tarjeta-enlace:hover .tarjeta-flecha { opacity: 1; transform: translateX(2px); }
+.tarjeta-flecha { position: absolute; top: 14px; right: 14px; font-size: 18px; color: #999; opacity: 0.4; transition: opacity 0.15s ease, transform 0.15s ease; }
 .tarjeta-etiqueta { font-size: 10px; letter-spacing: 1.5px; color: #999; font-weight: 600; margin-bottom: 6px; }
 .tarjeta-valor { font-size: 15px; color: #1A1A1A; font-weight: 700; }
 .tarjeta-valor-grande { font-size: 24px; color: #1A1A1A; font-weight: 700; }
@@ -148,6 +159,26 @@ i.icono-card {
 .tabla-profesor { width: 100%; border-collapse: collapse; min-width: 820px; }
 .tabla-profesor th { text-align: left; padding: 14px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: #999; border-bottom: 1px solid #E8E8E8; }
 .tabla-profesor td { padding: 14px 12px; border-bottom: 1px solid #F0F0F0; vertical-align: top; font-size: 14px; }
+
+/* Fila-separador para agrupar alumnos por grupo (plegable) */
+.fila-grupo-separador { cursor: pointer; user-select: none; transition: background 0.15s; }
+.fila-grupo-separador td {
+    background: #1A1A1A;
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-left: 4px solid #DC2626;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.fila-grupo-separador:hover td { background: #262626; }
+.fila-grupo-separador:focus { outline: none; }
+.fila-grupo-separador:focus td { box-shadow: inset 0 0 0 2px #DC2626; }
+.grupo-tabla-chevron { display: inline-block; margin-right: 6px; transition: transform 0.2s; color: #DC2626; }
+.fila-grupo-separador.grupo-plegado .grupo-tabla-chevron { transform: rotate(-90deg); }
+.grupo-tabla-icono { margin-right: 8px; }
+.grupo-tabla-nombre { font-weight: 700; }
+.grupo-tabla-conteo { margin-left: 10px; font-size: 11px; color: #BBB; font-weight: 400; text-transform: none; letter-spacing: 0.5px; }
 .acciones-profesor { display: flex; align-items: center; gap: 8px; }
 .acciones-profesor form { display: inline-block; }
 .acciones-profesor .badge { text-decoration: none; }
@@ -481,6 +512,39 @@ i.icono-card {
 .asist-indicador-pendiente { background: #F5F5F5; color: #999;    border-color: #CCC;    }
 .asist-fila-asiste  { background: #F1FAF5; border-left: 3px solid #0F6E56; padding-left: 10px; }
 .asist-fila-avisado { background: #FFF5F5; border-left: 3px solid #DC2626; padding-left: 10px; }
+.asist-fila-ausente { background: #F5F5F5; border-left: 3px solid #999;    padding-left: 10px; }
+
+/* Color del nombre segun el estado del pase de lista */
+.asist-fila-asiste  .asist-fila-nombre,
+.asist-fila-asiste  .asist-fila-texto  { color: #0F6E56; }
+.asist-fila-avisado .asist-fila-nombre,
+.asist-fila-avisado .asist-fila-texto  { color: #B91C1C; }
+.asist-fila-ausente .asist-fila-nombre,
+.asist-fila-ausente .asist-fila-texto  { color: #888; text-decoration: line-through; text-decoration-color: #BBB; font-weight: 600; }
+
+/* Badge de token de recuperacion (aviso con +24h) */
+.asist-token-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-left: 10px;
+    padding: 3px 9px;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none !important;
+}
+.asist-token-badge.asist-token-sin {
+    background: #F3F4F6;
+    color: #6B7280;
+    border-color: #D1D5DB;
+}
+/* La fila con token destaca con una pista visual sutil a la izquierda */
+.asist-fila-con-token { box-shadow: inset 3px 0 0 #F59E0B; }
 
 
           
@@ -852,6 +916,101 @@ i.icono-card {
 .agenda-futuro {
     border-left-color: #6B7280;
 }
+
+/* === Prioridad por posicion en la agenda inmediata === */
+/* 1ra: Siguiente (NARANJA) con badge */
+.agenda-card.agenda-prio-siguiente {
+    background: #FFF7ED;
+    border-color: #FED7AA;
+    border-left: 5px solid #F97316;
+    position: relative;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.12);
+}
+.agenda-card.agenda-prio-siguiente:hover {
+    background: #FFEDD5;
+    border-color: #FB923C;
+}
+.agenda-card.agenda-prio-siguiente .agenda-prox-badge {
+    background: #F97316;
+    color: #FFFFFF;
+}
+
+/* 2da: Proxima (AZUL) */
+.agenda-card.agenda-prio-proxima {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+    border-left: 5px solid #3B82F6;
+}
+.agenda-card.agenda-prio-proxima:hover {
+    background: #DBEAFE;
+    border-color: #60A5FA;
+}
+.agenda-card.agenda-prio-proxima .agenda-prox-badge {
+    background: #3B82F6;
+    color: #FFFFFF;
+}
+
+/* 3ra: Programada (VERDE) */
+.agenda-card.agenda-prio-programada {
+    background: #F0FDF4;
+    border-color: #BBF7D0;
+    border-left: 5px solid #16A34A;
+}
+.agenda-card.agenda-prio-programada:hover {
+    background: #DCFCE7;
+    border-color: #4ADE80;
+}
+.agenda-card.agenda-prio-programada .agenda-prox-badge {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+/* Badge animado "CLASE PROXIMA" sobre la tarjeta naranja */
+.agenda-badge-siguiente {
+    position: absolute;
+    top: -10px;
+    right: 14px;
+    background: #F97316;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+    animation: pulso-badge 2s ease-in-out infinite;
+    z-index: 2;
+}
+@keyframes pulso-badge {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+}
+
+/* === Cabecera de Agenda inmediata + leyenda === */
+.agenda-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.titulo-seccion-sin-margen { margin-bottom: 0; }
+.agenda-leyenda {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11px;
+    color: #555;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+.agenda-leyenda-item { display: inline-flex; align-items: center; gap: 6px; }
+.agenda-leyenda-punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.agenda-leyenda-naranja { background: #F97316; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18); }
+.agenda-leyenda-azul    { background: #3B82F6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18); }
+.agenda-leyenda-verde   { background: #16A34A; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18); }
 
 /* Emoji del tipo de grupo */
 .agenda-emoji {

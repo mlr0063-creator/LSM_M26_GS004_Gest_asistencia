@@ -108,22 +108,22 @@ $diasCortos = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
                 <section class="asist-resumen">
                     <div class="asist-resumen-item asist-resumen-presentes">
                         <div class="asist-resumen-icono">&#9989;</div>
-                        <div class="asist-resumen-numero"><?= $resumen['asiste'] ?></div>
+                        <div class="asist-resumen-numero" data-resumen="asiste"><?= $resumen['asiste'] ?></div>
                         <div class="asist-resumen-texto">Asisten</div>
                     </div>
                     <div class="asist-resumen-item asist-resumen-avisados">
                         <div class="asist-resumen-icono">&#128683;</div>
-                        <div class="asist-resumen-numero"><?= $resumen['avisado'] ?></div>
+                        <div class="asist-resumen-numero" data-resumen="avisado"><?= $resumen['avisado'] ?></div>
                         <div class="asist-resumen-texto">No vendran</div>
                     </div>
                     <div class="asist-resumen-item asist-resumen-ausentes">
                         <div class="asist-resumen-icono">&#10060;</div>
-                        <div class="asist-resumen-numero"><?= $resumen['ausente'] ?></div>
+                        <div class="asist-resumen-numero" data-resumen="ausente"><?= $resumen['ausente'] ?></div>
                         <div class="asist-resumen-texto">Ausentes</div>
                     </div>
                     <div class="asist-resumen-item asist-resumen-total">
                         <div class="asist-resumen-icono">&#128101;</div>
-                        <div class="asist-resumen-numero"><?= count($alumnos) ?></div>
+                        <div class="asist-resumen-numero" data-resumen="total"><?= count($alumnos) ?></div>
                         <div class="asist-resumen-texto">Total</div>
                     </div>
                 </section>
@@ -182,8 +182,13 @@ $diasCortos = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
                                     <?php
                                         $aid = (int)$alumno['id'];
                                         $estadoActual = $registros[$aid] ?? 'ausente';
+                                        $avisoInfoFila = $avisos[$aid] ?? null;
+                                        $tieneTokenFila = $avisoInfoFila && !empty($avisoInfoFila['aviso_valido']);
+                                        $fechaAvisoFila = $avisoInfoFila && !empty($avisoInfoFila['fecha_aviso'])
+                                            ? date('d/m H:i', strtotime($avisoInfoFila['fecha_aviso']))
+                                            : null;
                                     ?>
-                                    <div class="asist-fila asist-fila-<?= htmlspecialchars($estadoActual) ?>">
+                                    <div class="asist-fila asist-fila-<?= htmlspecialchars($estadoActual) ?><?= $tieneTokenFila ? ' asist-fila-con-token' : '' ?>">
                                         <div class="asist-fila-nombre">
                                             <?php if ($estadoActual === 'asiste'): ?>
                                                 <span class="asist-indicador asist-indicador-ok" title="Confirma asistencia">&#10003;</span>
@@ -193,6 +198,15 @@ $diasCortos = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
                                                 <span class="asist-indicador asist-indicador-pendiente" title="Sin confirmar">&#9675;</span>
                                             <?php endif; ?>
                                             <span class="asist-fila-texto"><?= htmlspecialchars(trim($alumno['nombre'] . ' ' . $alumno['apellidos'])) ?></span>
+                                            <?php if ($tieneTokenFila): ?>
+                                                <span class="asist-token-badge" title="Aviso valido (+24h) - tiene token de recuperacion<?= $fechaAvisoFila ? ' (avisado el ' . htmlspecialchars($fechaAvisoFila) . ')' : '' ?>">
+                                                    &#127915; Token
+                                                </span>
+                                            <?php elseif ($avisoInfoFila && $estadoActual === 'avisado'): ?>
+                                                <span class="asist-token-badge asist-token-sin" title="Aviso fuera de plazo (-24h) - sin token<?= $fechaAvisoFila ? ' (avisado el ' . htmlspecialchars($fechaAvisoFila) . ')' : '' ?>">
+                                                    Sin token
+                                                </span>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="asist-fila-botones">
                                             <label class="asist-boton asist-boton-asiste<?= $estadoActual === 'asiste' ? ' activo' : '' ?>" title="Asiste">
@@ -223,5 +237,80 @@ $diasCortos = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
                     <div class="acciones-barra"><a class="boton-principal boton-profesor" href="<?= BASE_URL ?>/profesor/asistencia">&larr; Volver</a></div>
                 </section>
             <?php endif; ?>
+
+<?php if ($detalleClase && !empty($alumnos)): ?>
+<script>
+// Pase de lista interactivo:
+//  - Cambia el color de la fila al instante (verde=asiste, rojo=avisado, gris tachado=ausente).
+//  - Recalcula el resumen (Asisten / No vendran / Ausentes / Total) en vivo.
+(function () {
+    var lista = document.querySelector('.asist-lista');
+    if (!lista) return;
+    var estados = ['asiste', 'avisado', 'ausente'];
+
+    function recontarResumen() {
+        var contador = { asiste: 0, avisado: 0, ausente: 0 };
+        // Una fila => un alumno => un estado seleccionado
+        lista.querySelectorAll('.asist-fila').forEach(function (fila) {
+            var marcado = fila.querySelector('input[type=radio]:checked');
+            var valor = marcado ? marcado.value : 'ausente';
+            if (contador.hasOwnProperty(valor)) contador[valor]++;
+        });
+        var total = contador.asiste + contador.avisado + contador.ausente;
+        var nodos = document.querySelectorAll('[data-resumen]');
+        nodos.forEach(function (n) {
+            var clave = n.getAttribute('data-resumen');
+            if (clave === 'total') {
+                n.textContent = total;
+            } else if (contador.hasOwnProperty(clave)) {
+                n.textContent = contador[clave];
+            }
+        });
+    }
+
+    function actualizarFila(input) {
+        var fila = input.closest('.asist-fila');
+        if (!fila) return;
+        // Cambiar clase de estado de la fila
+        estados.forEach(function (e) { fila.classList.remove('asist-fila-' + e); });
+        fila.classList.add('asist-fila-' + input.value);
+        // Indicador (circulo de la izquierda)
+        var ind = fila.querySelector('.asist-indicador');
+        if (ind) {
+            ind.classList.remove('asist-indicador-ok', 'asist-indicador-no', 'asist-indicador-pendiente');
+            if (input.value === 'asiste') {
+                ind.classList.add('asist-indicador-ok');
+                ind.innerHTML = '&#10003;';
+                ind.title = 'Confirma asistencia';
+            } else if (input.value === 'avisado') {
+                ind.classList.add('asist-indicador-no');
+                ind.innerHTML = '&#10007;';
+                ind.title = 'No asistira';
+            } else {
+                ind.classList.add('asist-indicador-pendiente');
+                ind.innerHTML = '&#9675;';
+                ind.title = 'Ausente sin avisar';
+            }
+        }
+        // Marcar el boton activo
+        fila.querySelectorAll('.asist-boton').forEach(function (btn) {
+            var radio = btn.querySelector('input[type=radio]');
+            if (!radio) return;
+            btn.classList.toggle('activo', radio.checked);
+        });
+    }
+
+    lista.addEventListener('change', function (ev) {
+        var input = ev.target;
+        if (!input || input.type !== 'radio') return;
+        actualizarFila(input);
+        recontarResumen();
+    });
+
+    // Recuento inicial por si el HTML se cargo con estados ya marcados
+    recontarResumen();
+})();
+</script>
+<?php endif; ?>
 
 <?php require __DIR__ . '/_footer.php'; ?>
