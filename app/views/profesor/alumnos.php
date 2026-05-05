@@ -163,17 +163,35 @@ $totalColumnas = $esAdminVista ? 8 : 7;
     var separadores = document.querySelectorAll('.fila-grupo-separador[data-toggle-grupo]');
     if (!separadores.length) return;
 
+    //  INICIALIZAR TODO PLEGADO
+    separadores.forEach(function (sep) {
+        var clave = sep.getAttribute('data-toggle-grupo');
+        sep.classList.add('grupo-plegado');
+        sep.setAttribute('aria-expanded', 'false');
+
+        document.querySelectorAll('tr[data-grupo-clave="' + clave + '"]').forEach(function (fila) {
+            fila.style.display = 'none';
+        });
+    });
+
+    //  Función para alternar
     function alternarGrupo(separador) {
         var clave = separador.getAttribute('data-toggle-grupo');
         var plegado = separador.classList.toggle('grupo-plegado');
+
         separador.setAttribute('aria-expanded', plegado ? 'false' : 'true');
+
         document.querySelectorAll('tr[data-grupo-clave="' + clave + '"]').forEach(function (fila) {
             fila.style.display = plegado ? 'none' : '';
         });
     }
 
+    //  Click y teclado
     separadores.forEach(function (sep) {
-        sep.addEventListener('click', function () { alternarGrupo(sep); });
+        sep.addEventListener('click', function () {
+            alternarGrupo(sep);
+        });
+
         sep.addEventListener('keydown', function (ev) {
             if (ev.key === 'Enter' || ev.key === ' ') {
                 ev.preventDefault();

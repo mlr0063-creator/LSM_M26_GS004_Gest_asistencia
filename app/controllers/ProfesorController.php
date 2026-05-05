@@ -817,7 +817,39 @@ class ProfesorController {
         // Cargamos las observaciones especificas de cada clase (tipo_destino='clase').
         $idsClases = array_map(static fn($c) => (int)$c['id'], $clases);
         $observacionesPorClase = $this->cargarObservaciones('clase', $idsClases);
+        $pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+$porPagina = 4;
+$offset = ($pagina - 1) * $porPagina;
+        // Próximas clases para mostrar arriba como asistencia
+        $pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+$porPagina = 4;
+$offset = ($pagina - 1) * $porPagina;
+$sqlProximas = "SELECT c.id, c.fecha, c.hora_inicio, c.hora_fin, c.estado,
+                       g.nombre AS grupo_nombre, g.tipo AS grupo_tipo, g.id AS grupo_id,
+                       s.nombre AS sala_nombre,
+                       (SELECT COUNT(*) FROM alumno_grupo ag
+                        WHERE ag.grupo_id = g.id AND ag.activo = TRUE) AS total_alumnos,
+                       (SELECT COUNT(*) FROM asistencia a
+                        WHERE a.clase_id = c.id AND a.estado = 'avisado') AS total_avisos,
+                       (SELECT COUNT(*) FROM asistencia a
+                        WHERE a.clase_id = c.id AND a.estado = 'asiste') AS total_confirmados
+                FROM clase c
+                INNER JOIN grupo g ON g.id = c.grupo_id
+                LEFT JOIN sala s ON s.id = c.sala_id
+                WHERE c.fecha >= CURDATE() AND c.estado = 'programada'";
 
+if ($this->esAdmin()) {
+    $sqlProximas .= " ORDER BY c.fecha, c.hora_inicio LIMIT $porPagina OFFSET $offset";
+    $resultado = $conexion->query($sqlProximas);
+    $proximasClases = $resultado ? $resultado->fetch_all(MYSQLI_ASSOC) : [];
+} else {
+    $sqlProximas .= " AND g.profesor_id = ? ORDER BY c.fecha, c.hora_inicio LIMIT $porPagina OFFSET $offset";
+    $stmt = $conexion->prepare($sqlProximas);
+    $profesorId = $this->profesorId();
+    $stmt->bind_param('s', $profesorId);
+    $stmt->execute();
+    $proximasClases = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+}
         $vista = 'clases';
         require ROOT . '/app/views/profesor/clases.php';
     }
@@ -825,6 +857,10 @@ class ProfesorController {
     public function asistencia(): void {
         $this->requireProfesorAuth();
         global $conexion;
+
+        $pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+        $porPagina = 4;
+        $offset = ($pagina - 1) * $porPagina;
 
         $claseId = (int)($_GET['clase_id'] ?? $_POST['clase_id'] ?? 0);
 
@@ -873,11 +909,11 @@ class ProfesorController {
                         WHERE c.fecha >= CURDATE() AND c.estado = 'programada'";
 
         if ($this->esAdmin()) {
-            $sqlProximas .= " ORDER BY c.fecha, c.hora_inicio LIMIT 24";
+            $sqlProximas .= " ORDER BY c.fecha, c.hora_inicio LIMIT $porPagina OFFSET $offset";
             $resultado = $conexion->query($sqlProximas);
             $proximasClases = $resultado ? $resultado->fetch_all(MYSQLI_ASSOC) : [];
         } else {
-            $sqlProximas .= " AND g.profesor_id = ? ORDER BY c.fecha, c.hora_inicio LIMIT 24";
+            $sqlProximas .= " AND g.profesor_id = ? ORDER BY c.fecha, c.hora_inicio LIMIT $porPagina OFFSET $offset";
             $stmt = $conexion->prepare($sqlProximas);
             $profesorId = $this->profesorId();
             $stmt->bind_param('s', $profesorId);

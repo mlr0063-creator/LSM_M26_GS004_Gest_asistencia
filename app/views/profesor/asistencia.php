@@ -53,15 +53,79 @@ $diasCortos = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
                                         <span class="asist-dia-numero"><?= date('d', strtotime($clase['fecha'])) ?></span>
                                         <span class="asist-mes"><?= strtoupper(date('M', strtotime($clase['fecha']))) ?></span>
                                     </div>
-                                    <div class="asist-card-grupo"><?= htmlspecialchars($clase['grupo_nombre']) ?></div>
-                                    <div class="asist-card-meta">
-                                        <span title="Hora">&#128336; <?= substr($clase['hora_inicio'], 0, 5) ?></span>
-                                        <span title="Sala">&#128205; <?= htmlspecialchars($clase['sala_nombre'] ?? '-') ?></span>
-                                        <span title="Alumnos">&#128101; <?= (int)$clase['total_alumnos'] ?></span>
-                                    </div>
+                                   <div class="asist-card-grupo">
+    <?= htmlspecialchars($clase['grupo_nombre']) ?>
+    <span class="asist-total-alumnos">👥 <?= (int)$clase['total_alumnos'] ?></span>
+</div>
+
+<div class="asist-card-meta">
+    <span title="Hora">&#128336; <?= substr($clase['hora_inicio'], 0, 5) ?></span>
+    <span title="Sala">&#128205; <?= htmlspecialchars($clase['sala_nombre'] ?? '-') ?></span>
+</div>
                                 </a>
                             <?php endforeach; ?>
                         </div>
+                        <div class="paginacion-clases-pro">
+    <?php if ($pagina > 1): ?>
+        <a class="pag-btn" href="<?= BASE_URL ?>/profesor/asistencia?pagina=<?= $pagina - 1 ?>">
+            ← Anterior
+        </a>
+    <?php else: ?>
+        <span class="pag-btn pag-disabled">← Anterior</span>
+    <?php endif; ?>
+
+    <span class="pag-numero">
+        Página <?= $pagina ?>
+    </span>
+
+    <?php if (count($proximasClases) === 4): ?>
+        <a class="pag-btn" href="<?= BASE_URL ?>/profesor/asistencia?pagina=<?= $pagina + 1 ?>">
+            Siguiente →
+        </a>
+    <?php else: ?>
+        <span class="pag-btn pag-disabled">Siguiente →</span>
+    <?php endif; ?>
+</div>
+
+<style>
+.paginacion-clases-pro {
+    margin-top: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+}
+
+.pag-btn {
+    padding: 10px 18px;
+    background: #181818;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    border: 1px solid #181818;
+    transition: all .2s ease;
+}
+
+.pag-btn:hover {
+    background: #e02020;
+    border-color: #e02020;
+    color: #fff;
+}
+
+.pag-disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.pag-numero {
+    padding: 9px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: bold;
+}
+</style>
                     <?php endif; ?>
                 </section>
 

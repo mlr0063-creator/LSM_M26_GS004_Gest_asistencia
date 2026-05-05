@@ -13,6 +13,60 @@ $totalColumnas = 7; // Grupo, Fecha, Horario, Sala, Cupo, Estado, [Acciones | Ob
 
             <div class="etiqueta">AREA PROFESORADO</div>
             <h1>Clases</h1>
+            <section class="profesor-seccion">
+    <div class="titulo-seccion">Control de asistencia</div>
+
+    <?php if (empty($proximasClases)): ?>
+        <p class="vacio">No tienes clases programadas.</p>
+    <?php else: ?>
+        <div class="asist-grid">
+            <?php foreach ($proximasClases as $clase): ?>
+                <a class="asist-card" href="<?= BASE_URL ?>/profesor/asistencia?clase_id=<?= (int)$clase['id'] ?>">
+                    <div class="asist-card-icono">
+                        <span class="asist-emoji">🎬</span>
+                    </div>
+
+                    <div class="asist-card-fecha">
+                        <span class="asist-dia-numero"><?= date('d', strtotime($clase['fecha'])) ?></span>
+                        <span class="asist-mes"><?= strtoupper(date('M', strtotime($clase['fecha']))) ?></span>
+                    </div>
+
+                    <div class="asist-card-grupo">
+                        <?= htmlspecialchars($clase['grupo_nombre']) ?>
+                        <span class="asist-alumnos">👥 <?= (int)$clase['total_alumnos'] ?></span>
+                    </div>
+
+                    <div class="asist-card-meta">
+                        <span>🕒 <?= substr($clase['hora_inicio'], 0, 5) ?></span>
+                        <span>📍 <?= htmlspecialchars($clase['sala_nombre'] ?? '-') ?></span>
+                    </div>
+                    
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <div class="paginacion-clases-pro">
+    <?php if (($pagina ?? 1) > 1): ?>
+        <a class="pag-btn" href="<?= BASE_URL ?>/profesor/clases?pagina=<?= $pagina - 1 ?>">
+            ← Anterior
+        </a>
+    <?php else: ?>
+        <span class="pag-btn pag-disabled">← Anterior</span>
+    <?php endif; ?>
+
+    <span class="pag-numero">
+        Página <?= $pagina ?? 1 ?>
+    </span>
+
+    <?php if (count($proximasClases) === 4): ?>
+        <a class="pag-btn" href="<?= BASE_URL ?>/profesor/clases?pagina=<?= ($pagina ?? 1) + 1 ?>">
+            Siguiente →
+        </a>
+    <?php else: ?>
+        <span class="pag-btn pag-disabled">Siguiente →</span>
+    <?php endif; ?>
+</div>
+    <?php endif; ?>
+</section>
 
             <?php if (!$esAdminVista): ?>
                 <p class="aviso aviso-info">Las clases las programa el administrador. Aqui puedes consultarlas y dejar observaciones de cada sesion.</p>

@@ -35,7 +35,7 @@ $titulo = $titulosVista[$vista] ?? 'Profesor - Punto de Partida';
             <a class="enlace-nav<?= $vista === 'alumnos'     ? ' activo' : '' ?>" href="<?= BASE_URL ?>/profesor/alumnos">Alumnos</a>
             <a class="enlace-nav<?= $vista === 'grupos'      ? ' activo' : '' ?>" href="<?= BASE_URL ?>/profesor/grupos">Grupos</a>
             <a class="enlace-nav<?= $vista === 'clases'      ? ' activo' : '' ?>" href="<?= BASE_URL ?>/profesor/clases">Clases</a>
-            <a class="enlace-nav<?= $vista === 'asistencia'  ? ' activo' : '' ?>" href="<?= BASE_URL ?>/profesor/asistencia">Asistencia</a>
+            
             <a class="enlace-nav<?= $vista === 'calendario'  ? ' activo' : '' ?>" href="<?= BASE_URL ?>/profesor/calendario">Calendario</a>
         </nav>
         <div class="profesor-usuario">
